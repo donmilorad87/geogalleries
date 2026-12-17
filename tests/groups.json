@@ -19,6 +19,7 @@
                 "geogalleries.backend/tests/Feature/Web/GalleryTest.php",
                 "geogalleries.backend/tests/Feature/Web/PlaceTest.php",
                 "geogalleries.backend/tests/Feature/Web/SeedManifestTest.php",
+                "geogalleries.backend/tests/Feature/Web/GalleriesSeederTest.php",
                 "geogalleries.backend/tests/Unit/PageLinksTest.php"
             ],
             "e2e": ["tests/e2e/gallery.spec.js", "tests/e2e/home.spec.js"],
