@@ -58,6 +58,9 @@ class StripeGateway implements Gateway
         }
         self::configure($settings, $order->currency);
         $session = Cashier::stripe()->checkout->sessions->retrieve($sessionId);
+        if ($session->status === 'complete' && $session->payment_status === 'unpaid') {
+            throw new PaymentPending("Stripe session {$sessionId} is complete, the payment is still on its way.");
+        }
 
         return self::isPaid($session->toArray(), $order) ? $sessionId : null;
     }

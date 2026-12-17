@@ -169,6 +169,19 @@ class PaymentGatewaysTest extends TestCase
         $this->assertFalse($order->fresh()->isPaid());
     }
 
+    public function test_a_delayed_bank_debit_leaves_the_order_waiting_with_a_processing_message(): void
+    {
+        $this->fakeStripe();
+        $this->buy('stripe');
+        $order = Order::firstOrFail();
+        $this->fakeStripeSession($order, 'unpaid', status: 'complete'); // e.g. SEPA: paid later, by webhook
+
+        $this->actingAs($this->buyer)->get(route('payments.return', [$order, 'stripe']).'?session_id=cs_1')
+            ->assertRedirect(route('purchases.index'))->assertSessionHas('status', __('Your payment is being processed. Your photos appear here as soon as the bank confirms it.'))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+    }
+
     public function test_signed_stripe_webhook_pays_the_order_and_unsigned_ones_are_rejected(): void
     {
         $this->fakeStripe();
@@ -208,10 +221,10 @@ class PaymentGatewaysTest extends TestCase
         $this->assertTrue($order->fresh()->isPaid());
     }
 
-    private function fakeStripeSession(Order $order, string $paymentStatus): void
+    private function fakeStripeSession(Order $order, string $paymentStatus, string $status = 'open'): void
     {
         ApiRequestor::setHttpClient(new FakeStripeClient([
-            'GET /v1/checkout/sessions/cs_1' => ['id' => 'cs_1', 'object' => 'checkout.session', 'payment_status' => $paymentStatus,
+            'GET /v1/checkout/sessions/cs_1' => ['id' => 'cs_1', 'object' => 'checkout.session', 'payment_status' => $paymentStatus, 'status' => $status,
                 'amount_total' => 1250, 'currency' => 'eur', 'client_reference_id' => $order->uuid],
         ]));
     }

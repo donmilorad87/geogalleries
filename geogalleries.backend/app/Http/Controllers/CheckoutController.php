@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\PaymentGateway;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Payments\PaymentPending;
 use App\Payments\Payments;
 use App\Services\Cart;
 use App\Services\Checkout;
@@ -93,6 +94,8 @@ class CheckoutController extends Controller
         $settings = PaymentGateway::where('code', $order->gateway)->firstOrFail();
         try {
             $reference = $this->payments->gateway($order->gateway)->confirm($request, $order, $settings);
+        } catch (PaymentPending) {
+            return; // stays pending; the provider's webhook pays it
         } catch (Throwable $e) {
             Log::error('Payment could not be confirmed', ['order' => $order->uuid, 'gateway' => $order->gateway, 'error' => $e->getMessage()]);
             $reference = null;
@@ -112,8 +115,10 @@ class CheckoutController extends Controller
             $this->cart->remove($order->items()->pluck('product_id'));
         }
 
-        return $order->isPaid()
-            ? redirect()->route('purchases.index')->with('status', __('Thank you! Your photos are ready to download.'))
-            : redirect()->route('purchases.index')->withErrors(['payment' => __('The payment did not go through. You have not been charged.')]);
+        return match ($order->status) {
+            Order::STATUS_PAID => redirect()->route('purchases.index')->with('status', __('Thank you! Your photos are ready to download.')),
+            Order::STATUS_PENDING => redirect()->route('purchases.index')->with('status', __('Your payment is being processed. Your photos appear here as soon as the bank confirms it.')),
+            default => redirect()->route('purchases.index')->withErrors(['payment' => __('The payment did not go through. You have not been charged.')]),
+        };
     }
 }
