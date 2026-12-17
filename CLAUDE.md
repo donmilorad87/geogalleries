@@ -123,6 +123,11 @@ The Docker network has a fixed subnet (10.168.28.0/24): this machine's default a
   never breaks sales), sells products = 1 photo or a bundle. Buyers log in, pay, download originals at `/purchases`.
   `Checkout::markPaid` is idempotent (row lock) and records `author_earnings` (`AuthorShares`: price × share %, split per
   photo, site photos keep theirs); admin marks payouts paid. Orders snapshot title/price/currency.
+  **Cart**: product ids in the session (`App\Services\Cart`, `/cart`, no login until checkout); one order holds
+  several `order_items` (each with its own price, author share and photo ids, earnings summed per author). "Buy now"
+  on a product page is the same checkout with one item. **Refunds** (`/adminportal/orders`): Stripe/PayPal through
+  their APIs (`Gateway::refund`), NestPay is refunded in the bank's portal and only marked here; refunded orders stop
+  downloads and drop author shares not yet paid out.
 - **Payments** (`app/Payments`, interface `Gateway`): Stripe Checkout via Laravel Cashier (`Billable` user, own signed
   webhook `/payments/stripe/webhook`; Cashier routes off), PayPal Orders v2 (Http client), NestPay/Payten 3D Pay Hosting
   for Serbian banks (hash ver3, bank POSTs to `/payments/nestpay/{order}`; not yet tried on a bank test terminal).
@@ -130,7 +135,7 @@ The Docker network has a fixed subnet (10.168.28.0/24): this machine's default a
   `settings` (`Setting::get/put`). Tests fake Stripe with `Tests\Support\FakeStripeClient`, PayPal with `Http::fake`.
 - **Venues** (restaurant/hotel/motel/lodge): owners with a gallery add them (`/venues/create`, dashboard), link them to
   their own galleries; every owner edit → pending, admin publishes (dashboard queue, `/adminportal/venues`). Shown in
-  the viewer ("Where to eat and stay", `VenueList.js`). Listing pricing `Setting listing_pricing` = free; "paid" is
+  the viewer ("Where to eat and stay", `VenueList.js`) and as square markers on the gallery map. Listing pricing `Setting listing_pricing` = free; "paid" is
   prepared (`Venue::scopeVisible` then needs `paid_until` in the future) but not selectable yet.
 - **Admin portal layout**: `layouts/admin.blade.php` (sidebar `admin/nav.blade.php` + topbar, `admin.scss`/`admin.js`,
   no photo background); dashboard tiles in `AdminController::stats`. GDPR admin pages use it via `layouts/gdpr.blade.php`.
@@ -148,9 +153,10 @@ The Docker network has a fixed subnet (10.168.28.0/24): this machine's default a
 | `/adminportal/login`, `/adminportal`, `/adminportal/admins`, `/adminportal/galleries`, `/adminportal/users…`, `/adminportal/competitions…`, `/adminportal/faqs…`, `/adminportal/languages…`, `POST /adminportal/galleries/{slug}/approve|reject` | admin | review, galleries, users, competitions, FAQ, translations |
 | `/privacy…`, `/privacy-request…`, `/legal/…`, `/adminportal/gdpr…` | user / guest / admin | GDPR (package) |
 | `GET /store`, `/store/{product}` (+ SR/FR/ES) | anyone | photo store |
-| `POST /store/{product}/checkout`, `/payments/{order}/return/{gateway}`, `/purchases…`, `/venues…` | verified | buy, download, venues |
+| `GET /cart`, `POST`/`DELETE /cart/items/{product}` | anyone | cart (session) |
+| `POST /store/{product}/checkout`, `POST /cart/checkout`, `/payments/{order}/return/{gateway}`, `/purchases…`, `/venues…` | verified | buy, download, venues |
 | `POST /payments/stripe/webhook`, `/payments/nestpay/{order}` | gateways | signed callbacks (CSRF-exempt) |
-| `/adminportal/products…`, `/store/photos`, `/orders`, `/earnings`, `/payments`, `/venues…` | admin | store, payments, venues |
+| `/adminportal/products…`, `/store/photos`, `/orders` (+ `POST /orders/{uuid}/refund`), `/earnings`, `/payments`, `/venues…` | admin | store, payments, venues |
 | `GET /health` | anyone | deploy smoke test |
 
 ## Database
