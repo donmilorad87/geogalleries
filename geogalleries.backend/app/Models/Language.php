@@ -27,15 +27,15 @@ class Language extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::CACHE_KEY));
-        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+        static::saved(fn () => Cache::memo()->forget(self::CACHE_KEY));
+        static::deleted(fn () => Cache::memo()->forget(self::CACHE_KEY));
     }
 
     /** @return array<string, string> code => name of the active languages (cached). English when the table is missing. */
     public static function active(): array
     {
         try {
-            return Cache::rememberForever(self::CACHE_KEY, fn () => static::where('is_active', true)
+            return Cache::memo()->rememberForever(self::CACHE_KEY, fn () => static::where('is_active', true)
                 ->orderByRaw('code = ? desc', [self::SOURCE])->orderBy('code')->pluck('name', 'code')->all());
         } catch (Throwable $e) {
             report($e); // e.g. before the first migration: the site still works in English

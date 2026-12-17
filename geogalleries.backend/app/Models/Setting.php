@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
-/** Site settings edited in the admin portal; every value is cached until it changes. */
+/** Site settings edited in the admin portal; every value is cached until it changes (memoised per request). */
 #[Fillable(['key', 'value'])]
 class Setting extends Model
 {
@@ -38,13 +38,13 @@ class Setting extends Model
     {
         assert(array_key_exists($key, self::DEFAULTS), "Unknown setting {$key}");
 
-        return Cache::rememberForever("setting.{$key}", fn () => static::find($key)?->value ?? self::DEFAULTS[$key]);
+        return Cache::memo()->rememberForever("setting.{$key}", fn () => static::find($key)?->value ?? self::DEFAULTS[$key]);
     }
 
     public static function put(string $key, mixed $value): void
     {
         assert(array_key_exists($key, self::DEFAULTS), "Unknown setting {$key}");
         static::updateOrCreate(['key' => $key], ['value' => $value]);
-        Cache::forget("setting.{$key}");
+        Cache::memo()->forget("setting.{$key}");
     }
 }
