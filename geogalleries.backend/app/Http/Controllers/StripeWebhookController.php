@@ -14,7 +14,7 @@ use Stripe\Webhook;
 use UnexpectedValueException;
 
 /**
- * Stripe → us: checkout.session.completed pays the order even when the buyer never comes back to the return page.
+ * Stripe → us: checkout.session.completed (or async_payment_succeeded) pays the order even when the buyer never comes back to the return page.
  * Always signature-checked (Cashier's own webhook skips the check when no secret is configured, so it is off).
  */
 class StripeWebhookController extends Controller
@@ -31,7 +31,8 @@ class StripeWebhookController extends Controller
             return response('Invalid signature', 400);
         }
 
-        if ($event->type === 'checkout.session.completed') {
+        // Card payments are paid on "completed"; delayed methods (bank debits) only on "async_payment_succeeded".
+        if (in_array($event->type, ['checkout.session.completed', 'checkout.session.async_payment_succeeded'], true)) {
             $session = $event->data->object->toArray();
             $order = Order::where('uuid', $session['client_reference_id'] ?? '')->where('gateway', 'stripe')->first();
             if ($order && StripeGateway::isPaid($session, $order)) {

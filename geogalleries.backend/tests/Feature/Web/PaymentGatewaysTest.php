@@ -190,6 +190,24 @@ class PaymentGatewaysTest extends TestCase
         $this->assertTrue($order->fresh()->isPaid());
     }
 
+    /** Delayed methods (bank debits): completed arrives unpaid, the money later as async_payment_succeeded. */
+    public function test_signed_stripe_async_payment_succeeded_webhook_pays_the_order(): void
+    {
+        $this->fakeStripe();
+        $this->buy('stripe');
+        $order = Order::firstOrFail();
+        $payload = json_encode(['id' => 'evt_2', 'object' => 'event', 'type' => 'checkout.session.async_payment_succeeded', 'data' => ['object' => [
+            'id' => 'cs_1', 'object' => 'checkout.session', 'payment_status' => 'paid', 'amount_total' => 1250, 'currency' => 'eur',
+            'client_reference_id' => $order->uuid,
+        ]]]);
+        $time = time();
+        $signature = "t={$time},v1=".hash_hmac('sha256', "{$time}.{$payload}", 'whsec_test');
+
+        $this->call('POST', route('payments.stripe.webhook'), [], [], [], ['HTTP_STRIPE_SIGNATURE' => $signature, 'CONTENT_TYPE' => 'application/json'], $payload)
+            ->assertOk();
+        $this->assertTrue($order->fresh()->isPaid());
+    }
+
     private function fakeStripeSession(Order $order, string $paymentStatus): void
     {
         ApiRequestor::setHttpClient(new FakeStripeClient([
