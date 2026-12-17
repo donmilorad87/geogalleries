@@ -81,6 +81,15 @@ class PayPalGateway implements Gateway
         return $paid ? (string) $capture['id'] : null;
     }
 
+    /** The order's reference is the capture id; an empty body refunds the full amount. */
+    public function refund(Order $order, PaymentGateway $settings): bool
+    {
+        $this->api($settings)->withHeaders(['PayPal-Request-Id' => "refund-{$order->uuid}"])
+            ->post("/v2/payments/captures/{$order->gateway_reference}/refund", (object) [])->throw();
+
+        return true;
+    }
+
     private function api(PaymentGateway $settings): PendingRequest
     {
         $base = $settings->test_mode ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';

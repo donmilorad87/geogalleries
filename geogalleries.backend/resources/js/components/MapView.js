@@ -93,16 +93,16 @@ export class MapView {
         this.layer.clearLayers();
     }
 
-    icon(active) {
+    icon(active, venue = false) {
         return this.L.divIcon({
-            className: `map-marker${active ? ' map-marker--active' : ''}`,
+            className: `map-marker${active ? ' map-marker--active' : ''}${venue ? ' map-marker--venue' : ''}`,
             iconSize: [MARKER_SIZE, MARKER_SIZE],
         });
     }
 
-    /** Adds a marker; options: {title, active, popup (Node), onClick}. Returns the Leaflet marker. */
-    addMarker(lat, lng, { title = '', active = false, popup = null, onClick = null } = {}) {
-        const marker = this.L.marker([lat, lng], { icon: this.icon(active), title, alt: title, keyboard: true });
+    /** Adds a marker; options: {title, active, venue (square restaurant/stay marker), popup (Node), onClick}. Returns the Leaflet marker. */
+    addMarker(lat, lng, { title = '', active = false, venue = false, popup = null, onClick = null } = {}) {
+        const marker = this.L.marker([lat, lng], { icon: this.icon(active, venue), title, alt: title, keyboard: true });
         if (title) {
             marker.bindTooltip(el('span', { text: title }));
         }

@@ -47,6 +47,12 @@
         transform-origin: center;
         scale: 1.35;
     }
+
+    // Restaurants and places to stay: a square, so they never read as one of the gallery's places.
+    &--venue {
+        border-radius: 3px;
+        background: $color-accent;
+    }
 }
 
 .map-cluster {

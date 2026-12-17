@@ -27,4 +27,12 @@ interface Gateway
 
     /** @return string|null the provider's payment reference when the order is verifiably paid */
     public function confirm(Request $request, Order $order, PaymentGateway $settings): ?string;
+
+    /**
+     * Pays the whole order back. Throws when the provider refuses.
+     *
+     * @return bool true = refunded by the provider; false = this provider has no refund API here, the admin refunds it
+     *              in the provider's own portal
+     */
+    public function refund(Order $order, PaymentGateway $settings): bool;
 }

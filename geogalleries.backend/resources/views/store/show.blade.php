@@ -7,6 +7,7 @@
     <header class="page-header">
         <h2 class="page-header__title">{{ $product->title }}</h2>
         <a class="button button--small button--ghost" href="{{ route('store.index') }}">{{ __('Photo store') }}</a>
+        @include('store.cart-link')
     </header>
     <x-status />
     @error('gateway') <p class="alert alert--error" role="alert">{{ $message }}</p> @enderror
@@ -27,21 +28,12 @@
                 <p>{!! nl2br(e($product->description)) !!}</p>
             @endif
             <p class="product__note">{{ __('Full-size JPEG download, licensed for personal and commercial use. The preview here is reduced.') }}</p>
+            <form method="POST" action="{{ route('cart.store', $product) }}">
+                @csrf
+                <button class="button button--block button--ghost" type="submit">{{ __('Add to cart') }}</button>
+            </form>
             @auth
-                @if ($gateways->isEmpty())
-                    <p>{{ __('Online payment is not available at the moment.') }}</p>
-                @else
-                    <form class="form" method="POST" action="{{ route('store.checkout', $product) }}">
-                        @csrf
-                        <fieldset class="form__group">
-                            <legend>{{ __('Pay with') }}</legend>
-                            @foreach ($gateways as $code => $label)
-                                <label class="form__choice"><input type="radio" name="gateway" value="{{ $code }}" required @checked($loop->first)> {{ __($label) }}</label>
-                            @endforeach
-                        </fieldset>
-                        <button class="button button--block" type="submit">{{ __('Buy for :price', ['price' => $product->price()]) }}</button>
-                    </form>
-                @endif
+                @include('store.pay-form', ['action' => route('store.checkout', $product), 'label' => __('Buy for :price', ['price' => $product->price()])])
             @else
                 <a class="button button--block" href="{{ route('login') }}">{{ __('Log in to buy') }}</a>
             @endauth

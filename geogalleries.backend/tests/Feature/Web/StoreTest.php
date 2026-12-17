@@ -91,7 +91,7 @@ class StoreTest extends TestCase
         $marko = User::factory()->create(['username' => 'marko']);
         $product = $this->product([$this->storePhoto($ana), $this->storePhoto($marko), $this->storePhoto()], priceCents: 3000, sharePercent: 30);
         $checkout = app(Checkout::class);
-        $order = $checkout->createOrder(User::factory()->create(), $product, 'paypal');
+        $order = $checkout->createOrder(User::factory()->create(), [$product], 'paypal');
 
         $checkout->markPaid($order, 'ref-1');
         $checkout->markPaid($order, 'ref-2');
@@ -108,7 +108,7 @@ class StoreTest extends TestCase
         $product = $this->product([$photo]);
         $buyer = User::factory()->create();
         $checkout = app(Checkout::class);
-        $order = $checkout->createOrder($buyer, $product, 'paypal');
+        $order = $checkout->createOrder($buyer, [$product], 'paypal');
         $url = route('purchases.download', [$order, $photo]);
 
         $this->actingAs($buyer)->get($url)->assertNotFound(); // not paid yet
@@ -123,7 +123,7 @@ class StoreTest extends TestCase
     public function test_cancelling_marks_only_your_pending_order(): void
     {
         $buyer = User::factory()->create();
-        $order = app(Checkout::class)->createOrder($buyer, $this->product([$this->storePhoto()]), 'paypal');
+        $order = app(Checkout::class)->createOrder($buyer, [$this->product([$this->storePhoto()])], 'paypal');
 
         $this->actingAs(User::factory()->create())->get(route('payments.cancel', $order))->assertNotFound();
         $this->actingAs($buyer)->get(route('payments.cancel', $order))->assertRedirect(route('purchases.index'));

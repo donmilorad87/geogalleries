@@ -6,6 +6,7 @@
 @section('content')
     <header class="page-header">
         <h2 class="page-header__title">{{ __('Photo store') }}</h2>
+        @include('store.cart-link')
         @auth <a class="button button--small button--ghost" href="{{ route('purchases.index') }}">{{ __('My purchases') }}</a> @endauth
     </header>
     @if ($products->isEmpty())

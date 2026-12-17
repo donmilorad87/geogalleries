@@ -74,7 +74,7 @@ remote "
 	$PHP_BIN artisan package:discover --ansi
 	$PHP_BIN artisan optimize:clear
 	$PHP_BIN artisan migrate --force
-	[ -e public/storage ] || $PHP_BIN artisan storage:link # uploaded gallery photos
+	[ -e public/storage ] || ln -s ../storage/app/public public/storage # uploaded photos; not artisan storage:link: Hostinger disables PHP symlink()/exec()
 	$PHP_BIN artisan config:cache
 	$PHP_BIN artisan route:cache
 	$PHP_BIN artisan view:cache

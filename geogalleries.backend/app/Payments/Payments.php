@@ -29,6 +29,12 @@ class Payments
             ->keyBy('code');
     }
 
+    /** Labels of the gateways a buyer can choose now, keyed by code (store and cart pay forms). */
+    public function labels(string $currency): Collection
+    {
+        return $this->available($currency)->map(fn (PaymentGateway $settings, string $code) => $this->gateway($code)->label());
+    }
+
     private function isReady(PaymentGateway $settings, string $currency): bool
     {
         $gateway = $this->gateway($settings->code);

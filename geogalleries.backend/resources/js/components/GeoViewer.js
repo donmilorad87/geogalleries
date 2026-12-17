@@ -195,7 +195,9 @@ export class GeoViewer {
             title: place.name,
             onClick: () => this.showPlace(index),
         }));
-        this.map.fit(data.places.map((place) => [place.lat, place.lng]), 13);
+        const venues = (data.venues ?? []).filter((venue) => venue.lat !== null && venue.lng !== null);
+        venues.forEach((venue) => this.map.addMarker(venue.lat, venue.lng, { title: `${venue.typeLabel}: ${venue.name}`, venue: true }));
+        this.map.fit([...data.places, ...venues].map((point) => [point.lat, point.lng]), 13);
         this.showPlace(0, { reveal: false });
     }
 

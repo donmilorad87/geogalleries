@@ -24,7 +24,7 @@ class StoreGdprTest extends TestCase
         $user->forceFill(['stripe_id' => 'cus_secret'])->save();
         Venue::factory()->for($user)->create(['name' => 'Kafana Zlatibor']);
         $checkout = app(Checkout::class);
-        $order = $checkout->createOrder($user, $this->product([$this->storePhoto($user)]), 'paypal');
+        $order = $checkout->createOrder($user, [$this->product([$this->storePhoto($user)])], 'paypal');
         $checkout->markPaid($order, 'r');
 
         $export = json_encode(Gdpr::export($user));
@@ -41,7 +41,7 @@ class StoreGdprTest extends TestCase
         $venue = Venue::factory()->for($author)->create();
         $checkout = app(Checkout::class);
         $photo = $this->storePhoto($author);
-        $order = $checkout->createOrder($author, $this->product([$photo]), 'paypal');
+        $order = $checkout->createOrder($author, [$this->product([$photo])], 'paypal');
         $checkout->markPaid($order, 'r');
 
         Gdpr::erase($author);

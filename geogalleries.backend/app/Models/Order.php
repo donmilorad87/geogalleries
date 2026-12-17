@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-/** A purchase of one product; paid by one gateway (App\Payments). */
-#[Fillable(['user_id', 'product_id', 'product_title', 'amount_cents', 'currency', 'author_share_percent', 'gateway', 'gateway_reference', 'status', 'paid_at'])]
+/** A purchase of one or more products (items; product_title names them all); paid by one gateway (App\Payments). */
+#[Fillable(['user_id', 'product_title', 'amount_cents', 'currency', 'gateway', 'gateway_reference', 'status', 'paid_at', 'refunded_at'])]
 class Order extends Model
 {
     public const STATUS_PENDING = 'pending';
@@ -22,9 +22,11 @@ class Order extends Model
 
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const STATUS_REFUNDED = 'refunded';
+
     protected function casts(): array
     {
-        return ['paid_at' => 'datetime', 'amount_cents' => 'integer', 'author_share_percent' => 'integer'];
+        return ['paid_at' => 'datetime', 'refunded_at' => 'datetime', 'amount_cents' => 'integer'];
     }
 
     protected static function booted(): void
@@ -43,9 +45,9 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function product(): BelongsTo
+    public function items(): HasMany
     {
-        return $this->belongsTo(Product::class);
+        return $this->hasMany(OrderItem::class);
     }
 
     public function photos(): BelongsToMany

@@ -39,6 +39,8 @@
                 "geogalleries.backend/tests/Feature/Web/StoreTest.php",
                 "geogalleries.backend/tests/Feature/Web/AdminStoreTest.php",
                 "geogalleries.backend/tests/Feature/Web/PaymentGatewaysTest.php",
+                "geogalleries.backend/tests/Feature/Web/CartTest.php",
+                "geogalleries.backend/tests/Feature/Web/RefundTest.php",
                 "geogalleries.backend/tests/Feature/Web/StoreGdprTest.php",
                 "geogalleries.backend/tests/Unit/AuthorSharesTest.php"
             ],

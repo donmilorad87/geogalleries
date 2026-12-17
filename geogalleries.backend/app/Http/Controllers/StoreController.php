@@ -25,8 +25,7 @@ class StoreController extends Controller
 
         return view('store.show', [
             'product' => $product->load('photos'),
-            'gateways' => $payments->available(Setting::get('store_currency'))
-                ->map(fn ($settings, string $code) => $payments->gateway($code)->label()),
+            'gateways' => $payments->labels(Setting::get('store_currency')),
         ]);
     }
 }

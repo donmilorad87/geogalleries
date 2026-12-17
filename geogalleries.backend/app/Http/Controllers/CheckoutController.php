@@ -7,6 +7,7 @@ use App\Models\PaymentGateway;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Payments\Payments;
+use App\Services\Cart;
 use App\Services\Checkout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,18 +16,35 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-/** Buying a product: order → gateway → back here, where the payment is checked with the gateway itself. */
+/** Buying a product ("buy now") or the whole cart: order → gateway → back here, where the payment is checked with the gateway itself. */
 class CheckoutController extends Controller
 {
-    public function __construct(private readonly Payments $payments, private readonly Checkout $checkout) {}
+    public function __construct(private readonly Payments $payments, private readonly Checkout $checkout, private readonly Cart $cart) {}
 
     public function store(Request $request, Product $product): Response
     {
         abort_unless($product->active && $product->photos()->exists(), 404);
+
+        return $this->pay($request, [$product]);
+    }
+
+    public function cart(Request $request): Response
+    {
+        $products = $this->cart->products();
+        if ($products->isEmpty()) {
+            return redirect()->route('cart.index')->withErrors(['gateway' => __('Your cart is empty.')]);
+        }
+
+        return $this->pay($request, $products->all());
+    }
+
+    /** @param  list<Product>  $products */
+    private function pay(Request $request, array $products): Response
+    {
         $available = $this->payments->available(Setting::get('store_currency'));
         $code = $request->validate(['gateway' => ['required', 'string', Rule::in($available->keys())]])['gateway'];
 
-        $order = $this->checkout->createOrder($request->user(), $product, $code);
+        $order = $this->checkout->createOrder($request->user(), $products, $code);
         try {
             return $this->payments->gateway($code)->start($order, $available[$code]);
         } catch (Throwable $e) {
@@ -90,6 +108,12 @@ class CheckoutController extends Controller
 
     private function finish(Order $order): RedirectResponse
     {
+        if ($order->isPaid()) {
+            // shortcut: the bank's cross-site POST (NestPay) carries no session cookie, so there the bought products stay
+            // in the cart until removed; fine while carts are small, revisit if buyers report it.
+            $this->cart->remove($order->items()->pluck('product_id'));
+        }
+
         return $order->isPaid()
             ? redirect()->route('purchases.index')->with('status', __('Thank you! Your photos are ready to download.'))
             : redirect()->route('purchases.index')->withErrors(['payment' => __('The payment did not go through. You have not been charged.')]);

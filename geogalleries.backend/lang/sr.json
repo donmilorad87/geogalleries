@@ -415,5 +415,21 @@
     "Your location is not available.": "Vaša lokacija nije dostupna.",
     "Your vote": "Vaš glas",
     "Zoom": "Uvećaj",
-    "“:title” changed while you were reviewing it. Look at it again before publishing.": "„:title” je izmenjena dok ste je pregledali. Pogledajte je ponovo pre objavljivanja."
+    "“:title” changed while you were reviewing it. Look at it again before publishing.": "„:title” je izmenjena dok ste je pregledali. Pogledajte je ponovo pre objavljivanja.",
+    "Cart": "Korpa",
+    "Your cart is empty.": "Korpa je prazna.",
+    ":count product|:count products": ":count proizvod|:count proizvoda|:count proizvoda",
+    "Remove :name from the cart": "Ukloni :name iz korpe",
+    "Total: :price": "Ukupno: :price",
+    "Pay :price": "Plati :price",
+    "Add to cart": "Dodaj u korpu",
+    "Refund :amount in the bank's merchant portal first. Mark this order as refunded?": "Prvo vratite :amount u trgovačkom portalu banke. Označiti porudžbinu kao refundiranu?",
+    "Refund :amount to the buyer? Their downloads stop.": "Vratiti :amount kupcu? Njegova preuzimanja prestaju.",
+    "Mark refunded": "Označi kao refundirano",
+    "Refund": "Refundiraj",
+    "Added to the cart.": "Dodato u korpu.",
+    "Only paid orders can be refunded.": "Refundirati se mogu samo plaćene porudžbine.",
+    "The refund did not go through. Nothing was changed.": "Refundacija nije uspela. Ništa nije promenjeno.",
+    "The order was refunded.": "Porudžbina je refundirana.",
+    "The order is marked as refunded. Pay the money back in the bank's merchant portal.": "Porudžbina je označena kao refundirana. Vratite novac u trgovačkom portalu banke."
 }

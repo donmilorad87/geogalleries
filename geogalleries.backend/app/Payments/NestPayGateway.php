@@ -83,6 +83,13 @@ class NestPayGateway implements Gateway
         return $paid ? (string) ($posted['TransId'] ?? $order->uuid) : null;
     }
 
+    // shortcut: no refund API call (it needs the bank's separate API user); the admin refunds in the bank's merchant
+    // portal and marks the order refunded here. Add the CC5 API "Credit" call once a bank issues API credentials.
+    public function refund(Order $order, PaymentGateway $settings): bool
+    {
+        return false;
+    }
+
     /** Hash ver3: every parameter except hash/encoding, keys sorted case-insensitively, "\" and "|" escaped, "|"-joined. */
     public static function hash(array $parameters, string $storeKey): string
     {

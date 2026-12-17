@@ -415,5 +415,21 @@
     "Your location is not available.": "Tu ubicación no está disponible.",
     "Your vote": "Tu voto",
     "Zoom": "Zoom",
-    "“:title” changed while you were reviewing it. Look at it again before publishing.": "«:title» cambió mientras la revisabas. Vuelve a mirarla antes de publicarla."
+    "“:title” changed while you were reviewing it. Look at it again before publishing.": "«:title» cambió mientras la revisabas. Vuelve a mirarla antes de publicarla.",
+    "Cart": "Carrito",
+    "Your cart is empty.": "Tu carrito está vacío.",
+    ":count product|:count products": ":count producto|:count productos",
+    "Remove :name from the cart": "Quitar :name del carrito",
+    "Total: :price": "Total: :price",
+    "Pay :price": "Pagar :price",
+    "Add to cart": "Añadir al carrito",
+    "Refund :amount in the bank's merchant portal first. Mark this order as refunded?": "Primero devuelve :amount en el portal de comercio del banco. ¿Marcar este pedido como reembolsado?",
+    "Refund :amount to the buyer? Their downloads stop.": "¿Devolver :amount al comprador? Sus descargas se detienen.",
+    "Mark refunded": "Marcar reembolsado",
+    "Refund": "Reembolsar",
+    "Added to the cart.": "Añadido al carrito.",
+    "Only paid orders can be refunded.": "Solo se pueden reembolsar los pedidos pagados.",
+    "The refund did not go through. Nothing was changed.": "El reembolso no se realizó. No se cambió nada.",
+    "The order was refunded.": "El pedido fue reembolsado.",
+    "The order is marked as refunded. Pay the money back in the bank's merchant portal.": "El pedido está marcado como reembolsado. Devuelve el dinero en el portal de comercio del banco."
 }

@@ -1,3 +1,3 @@
 <?php
 
-return ['pending' => 'Pendiente de pago', 'paid' => 'Pagado', 'failed' => 'Pago fallido', 'cancelled' => 'Cancelado'];
+return ['pending' => 'Pendiente de pago', 'paid' => 'Pagado', 'failed' => 'Pago fallido', 'cancelled' => 'Cancelado', 'refunded' => 'Reembolsado'];

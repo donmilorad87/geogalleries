@@ -62,6 +62,16 @@ class StripeGateway implements Gateway
         return self::isPaid($session->toArray(), $order) ? $sessionId : null;
     }
 
+    /** The order's reference is its Checkout session; the refund goes to that session's payment. */
+    public function refund(Order $order, PaymentGateway $settings): bool
+    {
+        self::configure($settings, $order->currency);
+        $session = Cashier::stripe()->checkout->sessions->retrieve((string) $order->gateway_reference);
+        Cashier::stripe()->refunds->create(['payment_intent' => $session->payment_intent], ['idempotency_key' => "refund-{$order->uuid}"]);
+
+        return true;
+    }
+
     /** A completed Checkout session (from the API or a signed webhook) pays exactly this order. */
     public static function isPaid(array $session, Order $order): bool
     {

@@ -19,6 +19,7 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\FaqController;
@@ -55,6 +56,9 @@ Route::get('/{p_store}/{product}', [StoreController::class, 'show'])->where('p_s
 
 // Payment gateways calling back (CSRF-exempt in bootstrap/app.php; trusted only through their signatures).
 Route::post('/payments/stripe/webhook', StripeWebhookController::class)->middleware('throttle:120,1')->name('payments.stripe.webhook');
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/items/{product}', [CartController::class, 'store'])->middleware('throttle:60,1')->name('cart.store');
+Route::delete('/cart/items/{product}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::post('/payments/nestpay/{order}', [CheckoutController::class, 'nestpay'])->middleware('throttle:30,1')->name('payments.nestpay.callback');
 
 Route::middleware('guest')->group(function () {
@@ -101,6 +105,7 @@ Route::middleware(['site.actor', 'auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/competitions/{competition}/entries', [CompetitionController::class, 'enter'])->name('competitions.entries.store');
     Route::post('/store/{product}/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('store.checkout');
+    Route::post('/cart/checkout', [CheckoutController::class, 'cart'])->middleware('throttle:10,1')->name('cart.checkout');
     Route::get('/payments/{order}/return/{gateway}', [CheckoutController::class, 'complete'])->name('payments.return');
     Route::get('/payments/{order}/cancel', [CheckoutController::class, 'cancel'])->name('payments.cancel');
     Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
@@ -160,6 +165,7 @@ Route::prefix('adminportal')->name('admin.')->group(function () {
         Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
         Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->name('orders.refund');
         Route::get('/earnings', [EarningController::class, 'index'])->name('earnings.index');
         Route::post('/earnings/{author}/payout', [EarningController::class, 'payout'])->name('earnings.payout');
         Route::get('/payments', [PaymentSettingsController::class, 'edit'])->name('payments.edit');

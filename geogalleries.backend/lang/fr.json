@@ -415,5 +415,21 @@
     "Your location is not available.": "Votre position n’est pas disponible.",
     "Your vote": "Votre vote",
     "Zoom": "Zoom",
-    "“:title” changed while you were reviewing it. Look at it again before publishing.": "« :title » a été modifiée pendant votre examen. Revoyez-la avant de la publier."
+    "“:title” changed while you were reviewing it. Look at it again before publishing.": "« :title » a été modifiée pendant votre examen. Revoyez-la avant de la publier.",
+    "Cart": "Panier",
+    "Your cart is empty.": "Votre panier est vide.",
+    ":count product|:count products": ":count produit|:count produits",
+    "Remove :name from the cart": "Retirer :name du panier",
+    "Total: :price": "Total : :price",
+    "Pay :price": "Payer :price",
+    "Add to cart": "Ajouter au panier",
+    "Refund :amount in the bank's merchant portal first. Mark this order as refunded?": "Remboursez d'abord :amount dans le portail marchand de la banque. Marquer cette commande comme remboursée ?",
+    "Refund :amount to the buyer? Their downloads stop.": "Rembourser :amount à l'acheteur ? Ses téléchargements s'arrêtent.",
+    "Mark refunded": "Marquer remboursé",
+    "Refund": "Rembourser",
+    "Added to the cart.": "Ajouté au panier.",
+    "Only paid orders can be refunded.": "Seules les commandes payées peuvent être remboursées.",
+    "The refund did not go through. Nothing was changed.": "Le remboursement a échoué. Rien n'a été modifié.",
+    "The order was refunded.": "La commande a été remboursée.",
+    "The order is marked as refunded. Pay the money back in the bank's merchant portal.": "La commande est marquée comme remboursée. Remboursez l'argent dans le portail marchand de la banque."
 }

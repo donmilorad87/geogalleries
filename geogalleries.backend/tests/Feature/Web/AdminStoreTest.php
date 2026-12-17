@@ -105,7 +105,7 @@ class AdminStoreTest extends TestCase
     {
         $ana = User::factory()->create(['username' => 'ana']);
         $checkout = app(Checkout::class);
-        $order = $checkout->createOrder(User::factory()->create(), $this->product([$this->storePhoto($ana)], 2000, 50), 'paypal');
+        $order = $checkout->createOrder(User::factory()->create(), [$this->product([$this->storePhoto($ana)], 2000, 50)], 'paypal');
         $checkout->markPaid($order, 'ref');
 
         $this->actingAs($this->admin, 'admin')->get(route('admin.orders.index'))->assertOk()->assertSee('Uvac at dawn');
@@ -162,7 +162,7 @@ class AdminStoreTest extends TestCase
     {
         Venue::factory()->create();
         GeoGallery::factory()->pending()->withPlace()->create();
-        $order = app(Checkout::class)->createOrder(User::factory()->create(), $this->product([$this->storePhoto()], 4200), 'paypal');
+        $order = app(Checkout::class)->createOrder(User::factory()->create(), [$this->product([$this->storePhoto()], 4200)], 'paypal');
         app(Checkout::class)->markPaid($order, 'r');
 
         $this->actingAs($this->admin, 'admin')->get(route('admin.index'))->assertOk()
