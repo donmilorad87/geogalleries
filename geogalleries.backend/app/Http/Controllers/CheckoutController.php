@@ -49,7 +49,7 @@ class CheckoutController extends Controller
             return $this->payments->gateway($code)->start($order, $available[$code]);
         } catch (Throwable $e) {
             Log::error('Payment could not start', ['order' => $order->uuid, 'gateway' => $code, 'error' => $e->getMessage()]);
-            $order->update(['status' => Order::STATUS_FAILED]);
+            $this->checkout->markUnpaid($order, Order::STATUS_FAILED);
 
             return back()->withErrors(['gateway' => __('The payment could not be started. Please try again or choose another payment method.')]);
         }
@@ -69,9 +69,7 @@ class CheckoutController extends Controller
     public function cancel(Request $request, Order $order): RedirectResponse
     {
         abort_unless($order->user_id === $request->user()->id, 404);
-        if ($order->status === Order::STATUS_PENDING) {
-            $order->update(['status' => Order::STATUS_CANCELLED]);
-        }
+        $this->checkout->markUnpaid($order, Order::STATUS_CANCELLED);
 
         return redirect()->route('purchases.index')->with('status', __('The payment was cancelled.'));
     }
@@ -101,8 +99,8 @@ class CheckoutController extends Controller
         }
         if ($reference !== null) {
             $this->checkout->markPaid($order, $reference);
-        } elseif ($order->status === Order::STATUS_PENDING) {
-            $order->update(['status' => Order::STATUS_FAILED]);
+        } else {
+            $this->checkout->markUnpaid($order, Order::STATUS_FAILED);
         }
     }
 

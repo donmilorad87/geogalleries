@@ -61,6 +61,17 @@ class Checkout
         $order->refresh();
     }
 
+    /**
+     * A pending order that did not go through (failed or cancelled). One conditional UPDATE, so a payment confirmed
+     * meanwhile by the webhook or another tab is never overwritten by a request that loaded the order earlier.
+     */
+    public function markUnpaid(Order $order, string $status): void
+    {
+        assert(in_array($status, [Order::STATUS_FAILED, Order::STATUS_CANCELLED], true));
+        Order::whereKey($order->id)->where('status', Order::STATUS_PENDING)->update(['status' => $status]);
+        $order->refresh();
+    }
+
     /** After the money went back (provider API or bank portal): downloads stop, author shares not yet paid out go. */
     public function markRefunded(Order $order): void
     {

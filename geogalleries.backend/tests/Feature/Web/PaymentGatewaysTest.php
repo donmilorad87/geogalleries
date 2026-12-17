@@ -7,8 +7,10 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use App\Payments\NestPayGateway;
+use App\Services\Checkout;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Stripe\ApiRequestor;
 use Tests\Support\CreatesStoreProducts;
 use Tests\Support\FakeStripeClient;
@@ -42,6 +44,30 @@ class PaymentGatewaysTest extends TestCase
     private function buy(string $gateway)
     {
         return $this->actingAs($this->buyer)->post(route('store.checkout', $this->product), ['gateway' => $gateway]);
+    }
+
+    /** Return page, cancel link and webhook can race: one that loaded the order while pending must not undo a payment. */
+    public function test_a_late_failure_or_cancel_never_overwrites_a_paid_order(): void
+    {
+        $checkout = app(Checkout::class);
+        $order = $checkout->createOrder($this->buyer, [$this->product], 'paypal');
+        $stale = Order::findOrFail($order->id); // loaded by a second request while still pending
+
+        $checkout->markPaid($order, 'CAP-1');
+        $checkout->markUnpaid($stale, Order::STATUS_FAILED);
+        $checkout->markUnpaid($stale, Order::STATUS_CANCELLED);
+
+        $this->assertTrue($order->fresh()->isPaid());
+        $this->assertTrue($stale->isPaid());
+    }
+
+    public function test_a_pending_order_is_marked_failed_or_cancelled(): void
+    {
+        $checkout = app(Checkout::class);
+        $order = $checkout->createOrder($this->buyer, [$this->product], 'paypal');
+
+        $checkout->markUnpaid($order, Order::STATUS_CANCELLED);
+        $this->assertSame(Order::STATUS_CANCELLED, $order->status);
     }
 
     // PayPal
@@ -83,9 +109,12 @@ class PaymentGatewaysTest extends TestCase
         $this->actingAs($this->buyer)->get(route('payments.return', [$order, 'paypal']).'?token=OTHER');
         $this->assertSame(Order::STATUS_FAILED, $order->fresh()->status);
         $order->update(['status' => Order::STATUS_PENDING]);
+        Log::spy();
         $this->actingAs($this->buyer)->get(route('payments.return', [$order, 'paypal']).'?token=PP-1');
         $this->assertFalse($order->fresh()->isPaid());
         $this->assertDatabaseCount('author_earnings', 0);
+        // Money was taken but does not match: never silent, the admin must refund it by hand.
+        Log::shouldHaveReceived('error')->withArgs(fn ($message, $context) => str_contains($message, 'does not match') && $context['capture'] === 'CAP-1');
     }
 
     public function test_paypal_is_not_offered_for_rsd(): void

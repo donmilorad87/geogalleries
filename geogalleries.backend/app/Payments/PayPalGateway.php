@@ -78,6 +78,12 @@ class PayPalGateway implements Gateway
             && ($capture['amount']['currency_code'] ?? null) === $order->currency
             && ($capture['amount']['value'] ?? null) === self::decimal($order->amount_cents);
 
+        if (! $paid && ($capture['status'] ?? null) === 'COMPLETED') {
+            Log::error('PayPal captured money that does not match the order: refund it by hand', [
+                'order' => $order->uuid, 'capture' => $capture['id'] ?? null, 'amount' => $capture['amount'] ?? null,
+            ]);
+        }
+
         return $paid ? (string) $capture['id'] : null;
     }
 
