@@ -28,6 +28,8 @@
                             <td>
                                 <form method="POST" action="{{ route('admin.earnings.payout', $row->author) }}" data-confirm="{{ __('Mark everything owed to :author as paid out?', ['author' => $row->author->username]) }}">
                                     @csrf
+                                    <input type="hidden" name="currency" value="{{ $row->currency }}">
+                                    <input type="hidden" name="up_to_id" value="{{ $row->up_to_id }}">
                                     <button class="button button--success button--small" type="submit">{{ __('Mark paid out') }}</button>
                                 </form>
                             </td>

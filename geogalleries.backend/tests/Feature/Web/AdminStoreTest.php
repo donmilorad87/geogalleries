@@ -110,8 +110,33 @@ class AdminStoreTest extends TestCase
 
         $this->actingAs($this->admin, 'admin')->get(route('admin.orders.index'))->assertOk()->assertSee('Uvac at dawn');
         $this->actingAs($this->admin, 'admin')->get(route('admin.earnings.index'))->assertOk()->assertSee('ana');
-        $this->actingAs($this->admin, 'admin')->post(route('admin.earnings.payout', $ana))->assertRedirect();
-        $this->assertNotNull($order->earnings()->sole()->paid_out_at);
+        $earning = $order->earnings()->sole();
+        $this->actingAs($this->admin, 'admin')->post(route('admin.earnings.payout', $ana), ['currency' => 'EUR', 'up_to_id' => $earning->id])->assertRedirect();
+        $this->assertNotNull($earning->fresh()->paid_out_at);
+    }
+
+    /** The admin transfers the total the page showed: a sale recorded after that, or in another currency, stays owed. */
+    public function test_payout_marks_only_the_earnings_the_admin_saw_in_that_currency(): void
+    {
+        $ana = User::factory()->create(['username' => 'ana']);
+        $checkout = app(Checkout::class);
+        $sell = function () use ($checkout, $ana) {
+            $order = $checkout->createOrder(User::factory()->create(), [$this->product([$this->storePhoto($ana)], 2000, 50)], 'paypal');
+            $checkout->markPaid($order, 'ref');
+
+            return $order->earnings()->sole();
+        };
+        $seen = $sell();
+        $this->actingAs($this->admin, 'admin')->get(route('admin.earnings.index'))->assertSee('name="up_to_id" value="'.$seen->id.'"', false);
+        $later = $sell();
+        $other = $sell();
+        $other->update(['currency' => 'RSD']);
+
+        $this->actingAs($this->admin, 'admin')->post(route('admin.earnings.payout', $ana), ['currency' => 'EUR', 'up_to_id' => $seen->id])->assertRedirect();
+
+        $this->assertNotNull($seen->fresh()->paid_out_at);
+        $this->assertNull($later->fresh()->paid_out_at);
+        $this->assertNull($other->fresh()->paid_out_at);
     }
 
     public function test_payment_settings_store_encrypted_keys_and_keep_secrets_when_left_blank(): void
