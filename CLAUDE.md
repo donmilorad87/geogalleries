@@ -26,6 +26,7 @@ docker compose exec -u www-data laravel vendor/bin/phpunit           # Api + Web
 npx playwright test --workers=4                                      # E2E against the running stack (needs the seed)
 npm run test:unit                                                    # node --test (tests/unit, e.g. the JS pager rule)
 npm run lint                                                         # ESLint + Stylelint (BEM class names)
+npm run test:groups -- store,auth                                    # only some test groups (tests/groups.json; --list, --check, all)
 ```
 
 `public/storage` is a relative symlink (`ln -sfn ../storage/app/public public/storage`); `.env` is host-owned, so
@@ -157,6 +158,11 @@ The Docker network has a fixed subnet (10.168.28.0/24): this machine's default a
 MariaDB 12.3 locally, in CI and in production (checked 2026-12-17): keep migrations on the schema builder.
 
 ## CI/CD
+
+Test groups ("celine"): `tests/groups.json` lists every test file under a feature group; `scripts/test-groups.mjs`
+runs one, several or all (locally and in CI: manual run → "Test groups" input; pushes/PRs/tags run all). A new test
+file must be added to a group (`--check` runs in the lint job).
+
 
 Same as medical: PR / push to master → lint (report-only) + PHPUnit (Api, Web) + Playwright; tag `vX.Y.Z` (must
 equal root `package.json` version) → release check + bundle + SSH deploy to https://geogallery.blazingsun.space.

@@ -1,0 +1,90 @@
+{
+    "groups": {
+        "auth": {
+            "description": "Registration, login, e-mail verification, password reset, admin accounts and login",
+            "php": [
+                "geogalleries.backend/tests/Feature/Web/RegisterTest.php",
+                "geogalleries.backend/tests/Feature/Web/LoginTest.php",
+                "geogalleries.backend/tests/Feature/Web/EmailVerificationTest.php",
+                "geogalleries.backend/tests/Feature/Web/PasswordResetTest.php",
+                "geogalleries.backend/tests/Feature/Web/AdminAuthTest.php",
+                "geogalleries.backend/tests/Feature/Web/MakeAdminCommandTest.php"
+            ],
+            "e2e": ["tests/e2e/auth.spec.js"]
+        },
+        "galleries": {
+            "description": "Galleries and places: editing, publishing, the viewer, the story arrows, the map, seed data",
+            "php": [
+                "geogalleries.backend/tests/Feature/Api/*.php",
+                "geogalleries.backend/tests/Feature/Web/GalleryTest.php",
+                "geogalleries.backend/tests/Feature/Web/PlaceTest.php",
+                "geogalleries.backend/tests/Feature/Web/SeedManifestTest.php",
+                "geogalleries.backend/tests/Unit/PageLinksTest.php"
+            ],
+            "e2e": ["tests/e2e/gallery.spec.js", "tests/e2e/home.spec.js"],
+            "unit": ["tests/unit/photoCredits.test.js"]
+        },
+        "competitions": {
+            "description": "Competitions: entries, votes, results, competition galleries, the photo licence",
+            "php": [
+                "geogalleries.backend/tests/Feature/Web/CompetitionTest.php",
+                "geogalleries.backend/tests/Feature/Web/CompetitionGalleryTest.php",
+                "geogalleries.backend/tests/Feature/Web/PhotoLicenseTest.php"
+            ],
+            "e2e": ["tests/e2e/competition.spec.js"]
+        },
+        "store": {
+            "description": "Photo store: products, checkout, payment gateways, author earnings",
+            "php": [
+                "geogalleries.backend/tests/Feature/Web/StoreTest.php",
+                "geogalleries.backend/tests/Feature/Web/AdminStoreTest.php",
+                "geogalleries.backend/tests/Feature/Web/PaymentGatewaysTest.php",
+                "geogalleries.backend/tests/Feature/Web/StoreGdprTest.php",
+                "geogalleries.backend/tests/Unit/AuthorSharesTest.php"
+            ],
+            "e2e": ["tests/e2e/store.spec.js"]
+        },
+        "venues": {
+            "description": "Places to eat and stay linked to galleries",
+            "php": ["geogalleries.backend/tests/Feature/Web/VenueTest.php"]
+        },
+        "admin": {
+            "description": "Admin portal: review queue, galleries, users, competitions, FAQ",
+            "php": [
+                "geogalleries.backend/tests/Feature/Web/AdminTest.php",
+                "geogalleries.backend/tests/Feature/Web/AdminGalleriesTest.php",
+                "geogalleries.backend/tests/Feature/Web/AdminUsersTest.php",
+                "geogalleries.backend/tests/Feature/Web/AdminAuthTest.php"
+            ]
+        },
+        "i18n": {
+            "description": "Languages, translations, localized addresses and hreflang",
+            "php": [
+                "geogalleries.backend/tests/Feature/Web/TranslationTest.php",
+                "geogalleries.backend/tests/Feature/Web/LocaleTest.php",
+                "geogalleries.backend/tests/Feature/Web/LocalizedRoutesTest.php"
+            ]
+        },
+        "gdpr": {
+            "description": "GDPR package integration: banner, consent, privacy zone, data export and erasure",
+            "php": [
+                "geogalleries.backend/tests/Feature/Web/GdprIntegrationTest.php",
+                "geogalleries.backend/tests/Feature/Web/StoreGdprTest.php"
+            ],
+            "e2e": ["tests/e2e/gdpr.spec.js"]
+        },
+        "pages": {
+            "description": "Public pages, FAQ and legal pages, security headers",
+            "php": [
+                "geogalleries.backend/tests/Feature/Web/PagesTest.php",
+                "geogalleries.backend/tests/Feature/Web/ContentPagesTest.php",
+                "geogalleries.backend/tests/Feature/Web/SecurityHeadersTest.php"
+            ]
+        },
+        "tooling": {
+            "description": "Release rules and the test-groups runner itself",
+            "ci": ["tests/ci/check-release.test.sh"],
+            "unit": ["tests/unit/testGroups.test.js"]
+        }
+    }
+}
