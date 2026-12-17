@@ -431,5 +431,12 @@
     "Only paid orders can be refunded.": "Refundirati se mogu samo plaćene porudžbine.",
     "The refund did not go through. Nothing was changed.": "Refundacija nije uspela. Ništa nije promenjeno.",
     "The order was refunded.": "Porudžbina je refundirana.",
-    "The order is marked as refunded. Pay the money back in the bank's merchant portal.": "Porudžbina je označena kao refundirana. Vratite novac u trgovačkom portalu banke."
+    "The order is marked as refunded. Pay the money back in the bank's merchant portal.": "Porudžbina je označena kao refundirana. Vratite novac u trgovačkom portalu banke.",
+    "Anonymised": "Anonimizovan",
+    "Restore this account with its real name and e-mail? Its erased galleries, places to eat or stay and votes do not come back.": "Vratiti ovaj nalog sa pravim imenom i e-adresom? Obrisane galerije, mesta za jelo i smeštaj i glasovi se ne vraćaju.",
+    "Restore account": "Vrati nalog",
+    "This account is already anonymised.": "Ovaj nalog je već anonimizovan.",
+    ":name is restored. They set a new password with \"Forgot password\".": ":name je vraćen. Novu lozinku postavlja preko „Zaboravljena lozinka”.",
+    "Another account uses this name or e-mail now, so this one cannot be restored.": "Drugi nalog sada koristi ovo ime ili e-adresu, pa se ovaj ne može vratiti.",
+    "Your payment is being processed. Your photos appear here as soon as the bank confirms it.": "Plaćanje se obrađuje. Fotografije se pojavljuju ovde čim banka potvrdi uplatu."
 }

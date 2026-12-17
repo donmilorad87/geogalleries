@@ -10,7 +10,9 @@
                 "geogalleries.backend/tests/Feature/Web/AdminAuthTest.php",
                 "geogalleries.backend/tests/Feature/Web/MakeAdminCommandTest.php"
             ],
-            "e2e": ["tests/e2e/auth.spec.js"]
+            "e2e": [
+                "tests/e2e/auth.spec.js"
+            ]
         },
         "galleries": {
             "description": "Galleries and places: editing, publishing, the viewer, the story arrows, the map, seed data",
@@ -22,8 +24,13 @@
                 "geogalleries.backend/tests/Feature/Web/GalleriesSeederTest.php",
                 "geogalleries.backend/tests/Unit/PageLinksTest.php"
             ],
-            "e2e": ["tests/e2e/gallery.spec.js", "tests/e2e/home.spec.js"],
-            "unit": ["tests/unit/photoCredits.test.js"]
+            "e2e": [
+                "tests/e2e/gallery.spec.js",
+                "tests/e2e/home.spec.js"
+            ],
+            "unit": [
+                "tests/unit/photoCredits.test.js"
+            ]
         },
         "competitions": {
             "description": "Competitions: entries, votes, results, competition galleries, the photo licence",
@@ -32,7 +39,9 @@
                 "geogalleries.backend/tests/Feature/Web/CompetitionGalleryTest.php",
                 "geogalleries.backend/tests/Feature/Web/PhotoLicenseTest.php"
             ],
-            "e2e": ["tests/e2e/competition.spec.js"]
+            "e2e": [
+                "tests/e2e/competition.spec.js"
+            ]
         },
         "store": {
             "description": "Photo store: products, checkout, payment gateways, author earnings",
@@ -43,13 +52,18 @@
                 "geogalleries.backend/tests/Feature/Web/CartTest.php",
                 "geogalleries.backend/tests/Feature/Web/RefundTest.php",
                 "geogalleries.backend/tests/Feature/Web/StoreGdprTest.php",
+                "geogalleries.backend/tests/Feature/Web/AccountAnonymisationTest.php",
                 "geogalleries.backend/tests/Unit/AuthorSharesTest.php"
             ],
-            "e2e": ["tests/e2e/store.spec.js"]
+            "e2e": [
+                "tests/e2e/store.spec.js"
+            ]
         },
         "venues": {
             "description": "Places to eat and stay linked to galleries",
-            "php": ["geogalleries.backend/tests/Feature/Web/VenueTest.php"]
+            "php": [
+                "geogalleries.backend/tests/Feature/Web/VenueTest.php"
+            ]
         },
         "admin": {
             "description": "Admin portal: review queue, galleries, users, competitions, FAQ",
@@ -74,7 +88,9 @@
                 "geogalleries.backend/tests/Feature/Web/GdprIntegrationTest.php",
                 "geogalleries.backend/tests/Feature/Web/StoreGdprTest.php"
             ],
-            "e2e": ["tests/e2e/gdpr.spec.js"]
+            "e2e": [
+                "tests/e2e/gdpr.spec.js"
+            ]
         },
         "pages": {
             "description": "Public pages, FAQ and legal pages, security headers",
@@ -86,8 +102,12 @@
         },
         "tooling": {
             "description": "Release rules and the test-groups runner itself",
-            "ci": ["tests/ci/check-release.test.sh"],
-            "unit": ["tests/unit/testGroups.test.js"]
+            "ci": [
+                "tests/ci/check-release.test.sh"
+            ],
+            "unit": [
+                "tests/unit/testGroups.test.js"
+            ]
         }
     }
 }

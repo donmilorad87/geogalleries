@@ -43,7 +43,7 @@ class GdprIntegrationTest extends TestCase
 
         $this->assertModelMissing($gallery);
         $this->assertModelMissing($vote);
-        $this->assertModelMissing($user);
+        $this->assertNotNull($user->fresh()->anonymised_at); // the row stays anonymised (AccountAnonymiser)
         Storage::disk('public')->assertMissing($gallery->storageDirectory());
     }
 

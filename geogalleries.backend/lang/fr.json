@@ -431,5 +431,12 @@
     "Only paid orders can be refunded.": "Seules les commandes payées peuvent être remboursées.",
     "The refund did not go through. Nothing was changed.": "Le remboursement a échoué. Rien n'a été modifié.",
     "The order was refunded.": "La commande a été remboursée.",
-    "The order is marked as refunded. Pay the money back in the bank's merchant portal.": "La commande est marquée comme remboursée. Remboursez l'argent dans le portail marchand de la banque."
+    "The order is marked as refunded. Pay the money back in the bank's merchant portal.": "La commande est marquée comme remboursée. Remboursez l'argent dans le portail marchand de la banque.",
+    "Anonymised": "Anonymisé",
+    "Restore this account with its real name and e-mail? Its erased galleries, places to eat or stay and votes do not come back.": "Restaurer ce compte avec son vrai nom et son e-mail ? Ses galeries, lieux où manger ou dormir et votes effacés ne reviennent pas.",
+    "Restore account": "Restaurer le compte",
+    "This account is already anonymised.": "Ce compte est déjà anonymisé.",
+    ":name is restored. They set a new password with \"Forgot password\".": ":name est restauré. Il définit un nouveau mot de passe avec « Mot de passe oublié ».",
+    "Another account uses this name or e-mail now, so this one cannot be restored.": "Un autre compte utilise maintenant ce nom ou cet e-mail : celui-ci ne peut pas être restauré.",
+    "Your payment is being processed. Your photos appear here as soon as the bank confirms it.": "Votre paiement est en cours de traitement. Vos photos apparaîtront ici dès que la banque l'aura confirmé."
 }

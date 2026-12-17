@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Store purchases and author earnings (GDPR export + erasure; config/gdpr.php). Orders and earnings are accounting
- * records that must be kept, so erasure anonymises them instead of deleting: the user link goes (FK nullOnDelete) and
- * the author's name is replaced. Sold photos stay in the store under the photo licence, without the author's name.
+ * records that must stay linked to the account by law: erasure keeps them, and AccountAnonymiser (the last erase step)
+ * anonymises the account and replaces the author credits. Sold photos stay in the store under the photo licence.
  */
 class StoreSource implements DataSource
 {
@@ -49,8 +49,6 @@ class StoreSource implements DataSource
 
     public function erase(Model $user): void
     {
-        AuthorEarning::where('author_id', $user->getKey())->update(['author_name' => self::ANONYMOUS, 'author_id' => null]);
-        StorePhoto::where('author_id', $user->getKey())->update(['author_name' => self::ANONYMOUS, 'author_id' => null]);
-        Order::where('user_id', $user->getKey())->update(['user_id' => null]);
+        // Nothing to delete: the rows stay linked; AccountAnonymiser replaces the names and keeps them for a restore.
     }
 }

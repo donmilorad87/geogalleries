@@ -32,6 +32,7 @@ class VotesSource implements DataSource
 
     public function erase(Model $user): void
     {
-        // votes.user_id cascades when the account row is deleted.
+        // The account row stays (AccountAnonymiser), so the votes are deleted here, not by the cascade.
+        Vote::where('user_id', $user->getKey())->delete();
     }
 }

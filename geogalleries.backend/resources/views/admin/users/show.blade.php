@@ -9,6 +9,22 @@
         @include('admin.users.badges')
     </header>
     <x-status />
+    @error('restore') <p class="alert alert--error" role="alert">{{ $message }}</p> @enderror
+
+    @if ($user->anonymised_at)
+        {{-- GDPR erasure kept the row for the payment records; the real identity is decrypted for admins only. --}}
+        <section class="card" aria-labelledby="anonymised-title">
+            <h3 class="card__title" id="anonymised-title">{{ __('Anonymised') }} {{ $user->anonymised_at->format('Y-m-d H:i') }}</h3>
+            <dl class="details">
+                <dt>{{ __('Username') }}</dt><dd>{{ $user->anonymised_identity['username'] ?? '' }}</dd>
+                <dt>{{ __('E-mail') }}</dt><dd>{{ $user->anonymised_identity['email'] ?? '' }}</dd>
+            </dl>
+            <form method="POST" action="{{ route('admin.users.restore', $user) }}" data-confirm="{{ __('Restore this account with its real name and e-mail? Its erased galleries, places to eat or stay and votes do not come back.') }}">
+                @csrf
+                <button class="button button--ghost" type="submit">{{ __('Restore account') }}</button>
+            </form>
+        </section>
+    @endif
 
     <section class="card" aria-labelledby="account-title">
         <h3 class="card__title" id="account-title">{{ __('Account') }}</h3>
@@ -22,7 +38,7 @@
             @endif
         </dl>
 
-        @unless ($user->is_site) {{-- the site account owns the site's galleries: never blocked or deleted --}}
+        @unless ($user->is_site || $user->anonymised_at) {{-- the site account owns the site's galleries: never blocked or deleted --}}
             <div class="table__actions">
                 @if ($user->blocked_at)
                     <form method="POST" action="{{ route('admin.users.unblock', $user) }}">

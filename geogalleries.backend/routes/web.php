@@ -136,6 +136,7 @@ Route::prefix('adminportal')->name('admin.')->group(function () {
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+        Route::post('/users/{user}/restore', [AdminUserController::class, 'restore'])->name('users.restore');
         Route::post('/users/{user}/block', [AdminUserController::class, 'block'])->name('users.block');
         Route::delete('/users/{user}/block', [AdminUserController::class, 'unblock'])->name('users.unblock');
         Route::post('/galleries/{gallery}/approve', [AdminController::class, 'approve'])->name('galleries.approve');

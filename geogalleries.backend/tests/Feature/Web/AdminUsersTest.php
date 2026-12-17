@@ -68,7 +68,7 @@ class AdminUsersTest extends TestCase
 
         $this->actingAs($this->admin, 'admin')->delete(route('admin.users.destroy', $user))->assertRedirect(route('admin.users.index'));
 
-        $this->assertModelMissing($user);
+        $this->assertNotNull($user->fresh()->anonymised_at); // kept as an anonymised row (AccountAnonymiser)
         $this->assertModelMissing($gallery);
     }
 

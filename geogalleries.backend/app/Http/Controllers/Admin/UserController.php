@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Gdpr\AccountAnonymiser;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\MapController;
 use App\Models\User;
@@ -12,7 +13,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Registered accounts: search, details, block, delete (the GDPR erase, same as a user deleting their account).
+ * Registered accounts: search, details, block, delete (the GDPR erase, same as a user deleting their account: the
+ * row stays anonymised, see AccountAnonymiser) and restore an anonymised one.
  * Admins are separate accounts (Admin\AdminAccountController). The "Geo Galleries" site account is never blocked
  * or deleted: it owns the site's own galleries.
  */
@@ -66,10 +68,19 @@ class UserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         $this->refuseSiteAccount($user);
+        abort_if($user->anonymised_at !== null, 422, __('This account is already anonymised.'));
         Gdpr::erase($user); // galleries, photos and votes go with it; consent proof is anonymised
         MapController::forgetCache();
 
         return redirect()->route('admin.users.index')->with('status', __('Account deleted.'));
+    }
+
+    public function restore(User $user, AccountAnonymiser $anonymiser): RedirectResponse
+    {
+        abort_if($user->anonymised_at === null, 404);
+        $anonymiser->restore($user);
+
+        return redirect()->route('admin.users.show', $user)->with('status', __(':name is restored. They set a new password with "Forgot password".', ['name' => $user->username]));
     }
 
     private function refuseSiteAccount(User $user): void

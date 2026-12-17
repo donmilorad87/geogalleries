@@ -110,7 +110,11 @@ The Docker network has a fixed subnet (10.168.28.0/24): this machine's default a
   push there, then `composer update blazingsun/laravel-gdpr` here **on the host** (`--ignore-platform-req=php`).
   Layout: `<x-gdpr::consent-mode />` + `<x-gdpr::banner />`; registration: `Gdpr::registrationRules()` +
   `Gdpr::recordRegistration()`; this app's personal data = `DataSource` classes in `app/Gdpr/` (export +
-  erase each), listed in `config/gdpr.php` `sources` (only the bridge keys; the rest merges from the package). User zone `/privacy`,
+  erase each), listed in `config/gdpr.php` `sources` (only the bridge keys; the rest merges from the package). Erasure
+  keeps the account row anonymised (`App\Gdpr\AccountAnonymiser` = `gdpr.account_deleter`): orders and author earnings
+  stay linked to it by law (author still owed), galleries/venues/votes are deleted, the real identity + replaced store
+  credits are kept encrypted (`users.anonymised_identity`); admins see it on the user page and can restore the account
+  (`POST /adminportal/users/{id}/restore`; the user then resets the password). The Stripe customer is kept on purpose. User zone `/privacy`,
   guest requests `/privacy-request`, policies `/legal/{privacy|terms|cookies}`, admin `/adminportal/gdpr`.
   Daily `gdpr:retention`: locally the scheduler; in production `.github/workflows/maintenance.yml` (no crontab on Hostinger).
   E2E: `tests/e2e/global-setup.js` accepts the banner once and shares only the consent cookie.

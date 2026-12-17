@@ -34,7 +34,7 @@ class StoreGdprTest extends TestCase
         $this->assertStringNotContainsString('cus_secret', $export);
     }
 
-    public function test_erasure_anonymises_orders_and_earnings_and_deletes_venues(): void
+    public function test_erasure_keeps_orders_and_earnings_and_deletes_venues(): void
     {
         $author = User::factory()->create(['username' => 'ana']);
         GeoGallery::factory()->for($author)->create();
@@ -47,11 +47,9 @@ class StoreGdprTest extends TestCase
         Gdpr::erase($author);
 
         $this->assertModelMissing($venue);
-        $this->assertNull($order->fresh()->user_id);
-        $this->assertSame(Order::STATUS_PAID, $order->fresh()->status); // the accounting record stays
-        $earning = $order->earnings()->sole();
-        $this->assertNull($earning->author_id);
-        $this->assertSame(StoreSource::ANONYMOUS, $earning->author_name);
+        $this->assertSame($author->id, $order->fresh()->user_id); // linked to the anonymised account (accounting law)
+        $this->assertSame(Order::STATUS_PAID, $order->fresh()->status);
+        $this->assertSame("deleted-{$author->id}", $order->earnings()->sole()->author_name);
         $this->assertSame(StoreSource::ANONYMOUS, $photo->fresh()->author_name);
     }
 }

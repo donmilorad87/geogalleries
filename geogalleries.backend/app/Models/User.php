@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Laravel\Cashier\Billable;
 
 #[Fillable(['username', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'anonymised_identity'])]
 // is_site is deliberately not fillable: the "Geo Galleries" site account is made only by siteAccount() / the seeder.
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -28,6 +28,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'is_site' => 'boolean',
             'blocked_at' => 'datetime',
+            'anonymised_at' => 'datetime',
+            'anonymised_identity' => 'encrypted:array',
         ];
     }
 
