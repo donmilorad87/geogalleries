@@ -76,14 +76,15 @@ class VenueController extends Controller
                 if ($request->hasFile('image')) {
                     $old = [$venue->image_path, $venue->thumb_path];
                     $stored = $this->images->store($request->file('image'), $venue->storageDirectory());
-                    $written = [$stored['path'], $stored['thumb_path'], $stored['original_path']];
+                    $written = [$stored['path'], $stored['thumb_path']];
+                    // Venues show only the WebP copies; the private full-size original (kept for the store) is not needed.
+                    Storage::disk('local')->delete($stored['original_path']);
                     $venue->forceFill(['image_path' => $stored['path'], 'thumb_path' => $stored['thumb_path']])->save();
                     DB::afterCommit(fn () => Storage::disk('public')->delete(array_filter($old)));
                 }
             });
         } catch (Throwable $e) {
             Storage::disk('public')->delete($written);
-            Storage::disk('local')->delete($written);
             throw $e;
         }
     }

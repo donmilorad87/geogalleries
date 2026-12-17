@@ -34,6 +34,7 @@ class VenueTest extends TestCase
         $this->assertSame(GeoGallery::STATUS_PENDING, $venue->status);
         $this->assertSame([$gallery->id], $venue->galleries()->pluck('geo_galleries.id')->all());
         Storage::disk('public')->assertExists($venue->thumb_path);
+        $this->assertSame([], Storage::disk('local')->allFiles($venue->storageDirectory())); // no unused full-size original kept
         $this->getJson(route('api.galleries.show', $gallery))->assertJsonCount(0, 'venues'); // not approved yet
         $this->actingAs($owner)->get(route('dashboard'))->assertSee('Kafana Uvac');
     }
