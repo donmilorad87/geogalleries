@@ -21,7 +21,7 @@ class StoreController extends Controller
 
     public function show(Product $product, Payments $payments): View
     {
-        abort_unless($product->active && $product->photos()->exists(), 404);
+        abort_unless($product->isForSale(), 404);
 
         return view('store.show', [
             'product' => $product->load('photos'),

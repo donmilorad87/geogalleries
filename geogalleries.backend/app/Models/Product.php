@@ -43,6 +43,12 @@ class Product extends Model
         $query->where('active', true)->whereHas('photos');
     }
 
+    /** Same rule as scopeActive, for one product. */
+    public function isForSale(): bool
+    {
+        return $this->active && $this->photos()->exists();
+    }
+
     public function isBundle(): bool
     {
         return $this->photos->count() > 1;

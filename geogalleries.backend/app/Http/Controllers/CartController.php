@@ -29,7 +29,7 @@ class CartController extends Controller
 
     public function store(Product $product): RedirectResponse
     {
-        abort_unless($product->active && $product->photos()->exists(), 404);
+        abort_unless($product->isForSale(), 404);
         $this->cart->add($product);
 
         return redirect()->route('cart.index')->with('status', __('Added to the cart.'));

@@ -4,6 +4,7 @@ namespace App\Payments;
 
 use App\Models\Order;
 use App\Models\PaymentGateway;
+use App\Support\Money;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -44,7 +45,7 @@ class PayPalGateway implements Gateway
             'purchase_units' => [[
                 'custom_id' => $order->uuid,
                 'description' => mb_substr($order->product_title, 0, 127),
-                'amount' => ['currency_code' => $order->currency, 'value' => self::decimal($order->amount_cents)],
+                'amount' => ['currency_code' => $order->currency, 'value' => Money::decimal($order->amount_cents)],
             ]],
             'payment_source' => ['paypal' => ['experience_context' => [
                 'return_url' => route('payments.return', [$order, 'paypal']),
@@ -76,7 +77,7 @@ class PayPalGateway implements Gateway
         $paid = $response->json('status') === 'COMPLETED'
             && ($capture['status'] ?? null) === 'COMPLETED'
             && ($capture['amount']['currency_code'] ?? null) === $order->currency
-            && ($capture['amount']['value'] ?? null) === self::decimal($order->amount_cents);
+            && ($capture['amount']['value'] ?? null) === Money::decimal($order->amount_cents);
 
         if (! $paid && ($capture['status'] ?? null) === 'COMPLETED') {
             Log::error('PayPal captured money that does not match the order: refund it by hand', [
@@ -103,10 +104,5 @@ class PayPalGateway implements Gateway
             ->timeout(20)->post("{$base}/v1/oauth2/token", ['grant_type' => 'client_credentials'])->throw()->json('access_token');
 
         return Http::baseUrl($base)->withToken((string) $token)->acceptJson()->asJson()->timeout(20);
-    }
-
-    public static function decimal(int $cents): string
-    {
-        return number_format($cents / 100, 2, '.', '');
     }
 }

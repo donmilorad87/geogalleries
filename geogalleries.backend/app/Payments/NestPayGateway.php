@@ -4,6 +4,7 @@ namespace App\Payments;
 
 use App\Models\Order;
 use App\Models\PaymentGateway;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
@@ -51,7 +52,7 @@ class NestPayGateway implements Gateway
             'storetype' => '3d_pay_hosting',
             'hashAlgorithm' => 'ver3',
             'TranType' => 'Auth',
-            'amount' => PayPalGateway::decimal($order->amount_cents),
+            'amount' => Money::decimal($order->amount_cents),
             'currency' => self::CURRENCY_CODES[$order->currency],
             'oid' => $order->uuid,
             'okUrl' => route('payments.nestpay.callback', $order),
@@ -77,7 +78,7 @@ class NestPayGateway implements Gateway
             && ($posted['Response'] ?? null) === 'Approved'
             && ($posted['ProcReturnCode'] ?? null) === '00'
             && in_array((string) ($posted['mdStatus'] ?? ''), ['1', '2', '3', '4'], true)
-            && ($posted['amount'] ?? null) === PayPalGateway::decimal($order->amount_cents)
+            && ($posted['amount'] ?? null) === Money::decimal($order->amount_cents)
             && ($posted['currency'] ?? null) === self::CURRENCY_CODES[$order->currency];
 
         return $paid ? (string) ($posted['TransId'] ?? $order->uuid) : null;

@@ -23,7 +23,7 @@ class CheckoutController extends Controller
 
     public function store(Request $request, Product $product): Response
     {
-        abort_unless($product->active && $product->photos()->exists(), 404);
+        abort_unless($product->isForSale(), 404);
 
         return $this->pay($request, [$product]);
     }
