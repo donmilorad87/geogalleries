@@ -1,0 +1,14 @@
+Geo Galleries uses only a few cookies and similar browser storage. Necessary ones work without consent; everything else only after you allow it. You can change your choice at any time with "Cookie settings" in the footer.
+
+Necessary
+gdpr_consent: remembers your cookie choices and proves them (up to 180 days).
+Session cookie and XSRF-TOKEN: keep you signed in and protect forms against forgery (until you close the browser or sign out). remember_web_*: only if you tick "Remember me".
+
+Preferences (only with your consent)
+theme (browser storage): the light or dark theme you picked.
+locale: the language you chose.
+
+Third parties
+Maps load tiles from OpenStreetMap, which receives your IP address; OpenStreetMap does not set cookies for this. Scripts or embeds from other sites are blocked until you allow the category they belong to.
+
+The full, current list of services and cookies is in "Cookie settings".

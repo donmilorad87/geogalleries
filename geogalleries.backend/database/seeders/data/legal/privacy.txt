@@ -1,0 +1,27 @@
+This policy explains which personal data Geo Galleries (geogallery.blazingsun.space) processes, why, for how long and what your rights are.
+
+1. Controller
+The operator of Geo Galleries is the controller. Contact: use the Privacy request form on this site (footer link "Privacy request"). The administrator completes the controller's name and address in Admin → GDPR → Settings and in this policy.
+
+2. What we process and why
+Account: username, e-mail address, password (stored only as a one-way hash), registration date, e-mail verification date. Purpose: running your account and sending account e-mails (activation, password reset). Legal basis: contract (Art. 6(1)(b) GDPR).
+Galleries: titles, descriptions, places, coordinates, facts and photos you upload. Photos are re-encoded and their EXIF data (including GPS location and camera details) is removed before they are stored. Purpose: publishing your galleries. Legal basis: contract.
+Votes and competition entries. Purpose: running competitions. Legal basis: contract.
+Proof of consent and acceptance: which cookie choices you made, which version of the terms and privacy policy you accepted and when, with a shortened IP address and your browser's user agent. Purpose: proving consent as Art. 7(1) GDPR requires. Legal basis: legal obligation (Art. 6(1)(c)).
+Security: server logs and login rate limits use your IP address for a short time. Legal basis: legitimate interest in protecting the site (Art. 6(1)(f)).
+Privacy requests: your e-mail address and the request. Legal basis: legal obligation.
+
+3. Recipients
+The hosting provider that runs the servers, the e-mail delivery provider that sends account e-mails, and OpenStreetMap: map tiles are loaded from OpenStreetMap's servers, which receive your IP address when you view a map. We do not sell personal data and do not use advertising trackers.
+
+4. How long we keep data
+Account data, galleries and votes: until you delete your account or a gallery. Proof of consent: 24 months, then anonymised. Unverified privacy requests: 7 days; closed requests according to the retention settings. Server logs: only as long as needed for security, then deleted.
+
+5. Your rights
+You can access and download your data (in Privacy, after signing in), correct it, delete your account (also in Privacy), restrict or object to processing, and withdraw consent at any time (footer "Cookie settings") without affecting earlier processing. Visitors without an account can use the Privacy request form. We answer within one month. You may also complain to your data protection authority (in Serbia: the Commissioner for Information of Public Importance and Personal Data Protection).
+
+6. Children
+The site is not meant for children under 16; we do not knowingly register them.
+
+7. Changes
+The current version and its date are on this page. For important changes we ask you to accept the new version.

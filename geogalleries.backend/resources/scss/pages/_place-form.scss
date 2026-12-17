@@ -1,0 +1,58 @@
+@use '../abstracts' as *;
+
+.place-form {
+    display: grid;
+    gap: $space-4;
+
+    &__section {
+        min-width: 0;
+        margin: 0;
+    }
+
+    &__map {
+        height: 20rem;
+        margin-bottom: $space-3;
+        border-radius: $radius;
+        cursor: crosshair;
+    }
+}
+
+.facts {
+    display: grid;
+    gap: $space-2;
+    margin: 0 0 $space-3;
+    padding: 0;
+    list-style: none;
+
+    &__row {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: $space-2;
+        align-items: center;
+    }
+
+    &__error {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: $space-3;
+    margin: 0 0 $space-3;
+    padding: 0;
+    list-style: none;
+
+    &__item {
+        display: grid;
+        gap: $space-1;
+    }
+
+    &__image {
+        width: 100%;
+        height: auto;
+        border-radius: $radius;
+    }
+}

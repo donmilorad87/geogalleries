@@ -1,0 +1,12 @@
+.git
+*.md
+node_modules
+geogalleries.backend/vendor
+geogalleries.backend/node_modules
+geogalleries.backend/.env
+geogalleries.backend/public/build
+geogalleries.backend/storage/logs/*.log
+geogalleries.backend/storage/framework/cache/data/*
+geogalleries.backend/storage/framework/sessions/*
+geogalleries.backend/storage/framework/views/*
+Docker/Nginx/ssl/*.key

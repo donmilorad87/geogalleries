@@ -1,0 +1,234 @@
+@use '../abstracts' as *;
+
+// Page frame: header bar and a content column of translucent green panels over the photo background.
+.site-header {
+    width: 100%;
+    max-width: $content-width;
+    margin: $space-3 auto 0;
+    background: $color-frame;
+    border-radius: $radius $radius 0 0;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+
+    &__inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-2 $space-4;
+        padding: $space-3;
+    }
+
+    &__brand {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: $color-heading;
+        text-decoration: none;
+        text-shadow: $text-shadow;
+    }
+}
+
+.site-nav {
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $space-1 $space-3;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__form {
+        margin: 0;
+    }
+
+    &__link {
+        display: inline-block;
+        padding: $space-2 $space-1;
+        color: $color-text;
+        font-weight: 700;
+        text-decoration: none;
+        text-transform: uppercase;
+        font-size: 0.875rem;
+        letter-spacing: 0.02em;
+        text-shadow: $text-shadow;
+
+        &:hover,
+        &[aria-current='page'] {
+            color: $color-heading;
+            text-decoration: underline;
+            text-underline-offset: 0.35em;
+        }
+    }
+
+    &__button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+}
+
+.site-main {
+    flex: 1;
+    width: 100%;
+    max-width: $content-width;
+    margin: 0 auto;
+    padding: $space-4 $space-3;
+    background: $color-panel;
+    border-radius: 0; // header above and footer below are joined to it
+    text-shadow: $text-shadow; // keeps text legible over the brighter parts of the photo
+
+    &:focus {
+        outline: none;
+    }
+
+    // Narrow pages (login, forms) keep the full panel; only their card is narrow.
+    &--narrow > * {
+        max-width: 30rem;
+        margin-inline: auto;
+    }
+
+    &--wide {
+        max-width: $content-width;
+    }
+}
+
+.site-footer {
+    width: 100%;
+    max-width: $content-width;
+    margin: 0 auto $space-3;
+    padding: $space-3;
+    text-align: center;
+    font-size: 0.875rem;
+    color: $color-text;
+    background: $color-frame;
+    border-radius: 0 0 $radius $radius;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+
+    &__text {
+        margin: 0;
+    }
+
+    &__links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: $space-1 $space-3;
+        margin-top: $space-2;
+    }
+
+    &__link-button {
+        padding: 0;
+        border: 0;
+        color: $color-link;
+        background: none;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    &__brand {
+        font-weight: 700;
+        color: $color-heading; // same as the header logo
+        text-shadow: $text-shadow;
+    }
+}
+
+// Language dropdown (partials/language-menu.blade.php + components/LanguageMenu.js).
+.lang-menu {
+    position: relative;
+
+    &__toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: $space-2;
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: '';
+            width: 0.45rem;
+            height: 0.45rem;
+            border-right: 2px solid currentcolor;
+            border-bottom: 2px solid currentcolor;
+            transform: translateY(-2px) rotate(45deg);
+        }
+    }
+
+    &[open] &__toggle::after {
+        transform: translateY(2px) rotate(-135deg);
+    }
+
+    &__flag {
+        display: block;
+        width: 24px;
+        height: 16px;
+        border-radius: 2px;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 25%);
+    }
+
+    &__list {
+        position: absolute;
+        top: calc(100% + 0.4rem);
+        right: 0;
+        z-index: 1100; // above Leaflet panes
+        min-width: 11rem;
+        margin: 0;
+        padding: $space-1;
+        list-style: none;
+        background: $color-panel-solid;
+        border: 1px solid $color-border;
+        border-radius: $radius;
+        box-shadow: 0 10px 24px rgb(0 0 0 / 45%);
+
+        form {
+            margin: 0;
+        }
+    }
+
+    &__option {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+        width: 100%;
+        padding: $space-2 $space-3;
+        border: 0;
+        border-radius: calc($radius - 2px);
+        color: $color-text;
+        background: none;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover,
+        &[aria-current='true'] {
+            background: $color-panel-deep;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    &__code {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 16px;
+        font-size: 0.625rem;
+        border: 1px solid $color-border;
+        border-radius: 2px;
+    }
+}
+
+// Light surfaces inside the main panel: no text shadow.
+.geo-strip__card,
+.leaflet-container,
+.badge,
+.field__input {
+    text-shadow: none;
+}

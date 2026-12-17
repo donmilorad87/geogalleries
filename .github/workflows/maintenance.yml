@@ -1,0 +1,44 @@
+name: Daily maintenance
+
+# Hostinger shared hosting has no crontab over SSH (only hPanel), so the app's only scheduled task runs from here:
+# gdpr:retention (old consents, closed/unverified requests, inactive accounts if enabled, overdue-request digest to
+# the admin). Also runnable by hand (Actions → Daily maintenance → Run workflow).
+on:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production # never while a deploy is running
+  cancel-in-progress: false
+
+jobs:
+  retention:
+    name: 🧹 GDPR retention on production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: deploy/known_hosts
+          sparse-checkout-cone-mode: false
+
+      - name: Run gdpr:retention over SSH
+        env:
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          chmod 600 "$key"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          ssh -p "$SSH_PORT" -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$PWD/deploy/known_hosts" -o ConnectTimeout=30 -o ConnectionAttempts=3 \
+            "$SSH_USER@$SSH_HOST" "cd $(printf '%q' "$DEPLOY_PATH") && if [ -f artisan ]; then php artisan gdpr:retention; else echo 'Not deployed yet.'; fi" \
+            | tee -a "$GITHUB_STEP_SUMMARY"

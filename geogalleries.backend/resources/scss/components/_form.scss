@@ -1,0 +1,105 @@
+@use '../abstracts' as *;
+
+.form {
+    display: grid;
+    gap: $space-3;
+
+    &__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-2;
+    }
+}
+
+.field {
+    display: grid;
+    gap: $space-1;
+
+    &__label {
+        font-weight: 600;
+    }
+
+    &__input {
+        width: 100%;
+        min-height: 2.75rem;
+        padding: $space-2 $space-3;
+        border: 1px solid rgb(0 0 0 / 35%);
+        border-radius: $radius;
+        background: $color-surface;
+        color: $color-ink;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 35%) inset;
+
+        &--invalid,
+        &[aria-invalid] {
+            border-color: $color-danger;
+            border-width: 2px;
+            outline: 2px solid $color-danger-text;
+        }
+    }
+
+    &__hint {
+        margin: 0;
+        font-size: 0.875rem;
+        color: $color-text-muted;
+    }
+
+    &__error {
+        margin: 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: $color-danger-text;
+    }
+}
+
+.checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    cursor: pointer;
+
+    &__input {
+        width: 1.25rem;
+        height: 1.25rem;
+        accent-color: $color-primary;
+    }
+}
+
+.form__group {
+    display: grid;
+    gap: $space-3;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.form__choice {
+    display: flex;
+    gap: $space-2;
+    align-items: center;
+}
+
+.field__input--textarea {
+    min-height: 7rem;
+    resize: vertical;
+    font: inherit;
+}
+
+// Licence text that can be expanded next to the checkbox that accepts it.
+.license {
+    padding: $space-2 $space-3;
+    border-radius: $radius;
+    background: $color-panel-inset;
+
+    &__title {
+        color: $color-heading;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    &__text {
+        padding-top: $space-2;
+        font-size: 0.9375rem;
+    }
+}

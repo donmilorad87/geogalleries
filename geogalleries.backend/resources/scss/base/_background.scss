@@ -1,0 +1,21 @@
+@use '../abstracts' as *;
+
+// The public site's photo background (the admin portal has a plain one: admin.scss).
+html {
+    // The root background paints the whole canvas, the reserved gutter included, so the photo is full width even
+    // when the page does not scroll (body::before alone stops at the gutter).
+    background: $color-panel-solid url('/resources/images/background.jpg') center / cover fixed;
+}
+
+body {
+    background: transparent; // the photo is the root (html) background; a body colour would paint over it
+}
+
+// Natural photo background, fixed behind the page (a pseudo-element: background-attachment: fixed is broken on iOS).
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url('/resources/images/background.jpg') center / cover no-repeat;
+}

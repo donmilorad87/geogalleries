@@ -1,0 +1,19 @@
+# Environment files hold secrets; only the *.example templates are committed.
+.env
+.env.*
+!*.example
+
+# CI tooling
+node_modules/
+playwright-report/
+test-results/
+
+# Deploy artifacts (scripts/build-release.sh, scripts/deploy.sh)
+release/
+release.tar.gz
+rsync.log
+
+# Local TLS key for the Docker nginx (regenerate with openssl, see README)
+Docker/Nginx/ssl/*.key
+.playwright-mcp/
+.graphify/

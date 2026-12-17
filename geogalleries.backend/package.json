@@ -1,0 +1,19 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "dependencies": {
+        "@fontsource/varela-round": "^5.3.1",
+        "leaflet": "^1.9.4",
+        "leaflet.markercluster": "^1.5.3"
+    },
+    "devDependencies": {
+        "laravel-vite-plugin": "^3.1",
+        "sass": "^1.109.0",
+        "vite": "^8.0.0"
+    }
+}

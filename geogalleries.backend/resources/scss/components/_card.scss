@@ -1,0 +1,50 @@
+@use '../abstracts' as *;
+
+// Panel block (the reference's .block): inset shadow on a darker translucent surface.
+.card {
+    margin-bottom: $space-4;
+    padding: $space-4;
+    background: $color-panel-inset;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    box-shadow: $shadow-card;
+
+    &__title {
+        margin: (-$space-4) (-$space-4) $space-4;
+        padding: $space-2 $space-4;
+        font-size: 1.125rem;
+        text-transform: uppercase;
+        color: $color-heading;
+        background: $color-panel-deep;
+        border-radius: $radius $radius 0 0;
+    }
+
+    &__footer {
+        margin: $space-4 0 0;
+        text-align: center;
+    }
+
+    &__divider {
+        display: flex;
+        align-items: center;
+        gap: $space-3;
+        margin: $space-4 0;
+        color: $color-text-muted;
+
+        &::before,
+        &::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid $color-border;
+        }
+    }
+}
+
+legend.card__title {
+    float: left; // lets the legend take the full title-bar width inside a fieldset
+    width: calc(100% + 2 * #{$space-4});
+}
+
+legend.card__title + * {
+    clear: both;
+}

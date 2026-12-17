@@ -1,0 +1,33 @@
+@use '../abstracts' as *;
+
+// Status pills: gallery/venue status, competition state, order status (pending/paid/failed/cancelled).
+.badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: $color-ink;
+    background: #dfe8e3;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+
+    &--published,
+    &--open,
+    &--paid {
+        color: #fff;
+        background: $color-success;
+    }
+
+    &--pending,
+    &--upcoming {
+        color: #1d4f7a;
+        background: #e8f1fb;
+    }
+
+    &--rejected,
+    &--failed {
+        color: #fff;
+        background: $color-danger;
+    }
+}

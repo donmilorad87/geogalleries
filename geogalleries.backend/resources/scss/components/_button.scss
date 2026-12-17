@@ -1,0 +1,64 @@
+@use '../abstracts' as *;
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    min-height: 2.75rem;
+    padding: $space-2 $space-4;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: $radius;
+    background: $color-primary;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+
+    &:hover {
+        background: $color-primary-dark;
+        box-shadow: 0 3px 10px rgb(0 0 0 / 50%);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    // Translucent dark button, as the reference's "Više" buttons.
+    &--ghost {
+        background: rgb(0 0 0 / 45%);
+
+        &:hover {
+            background: rgb(0 0 0 / 65%);
+        }
+    }
+
+    &--danger {
+        background: $color-danger;
+
+        &:hover {
+            background: $color-danger-dark;
+        }
+    }
+
+    &--success {
+        background: $color-success;
+
+        &:hover {
+            background: $color-success-dark;
+        }
+    }
+
+    &--small {
+        min-height: 2.25rem;
+        padding: $space-1 $space-3;
+        font-size: 0.875rem;
+    }
+
+    &--block {
+        width: 100%;
+    }
+}

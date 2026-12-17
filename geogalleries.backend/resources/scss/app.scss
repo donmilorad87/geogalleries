@@ -1,0 +1,37 @@
+@use 'base/theme';
+@use 'base/reset';
+@use 'base/background';
+@use 'components/button';
+@use 'components/form';
+@use 'components/alert';
+@use 'components/card';
+@use 'components/site';
+@use 'components/page-header';
+@use 'components/theme-toggle';
+@use 'components/badge';
+@use 'components/owl';
+@use 'components/fancybox';
+@use 'components/viewer';
+@use 'components/gallery';
+@use 'components/lists';
+@use 'components/admin';
+@use 'components/venues';
+@use 'pages/home';
+@use 'pages/map';
+@use 'pages/place-form';
+@use 'pages/store';
+@use '../../vendor/blazingsun/laravel-gdpr/resources/scss/gdpr';
+@use '../../vendor/blazingsun/laravel-gdpr/resources/scss/gdpr-admin';
+
+// GDPR UI in the site's theme (tokens from base/_theme.scss, so dark/light follows).
+:root {
+    --gdpr-bg: var(--color-panel-solid);
+    --gdpr-fg: var(--color-text);
+    --gdpr-muted: var(--color-text-muted);
+    --gdpr-line: var(--color-border);
+    --gdpr-accent: #2f6b4f;
+    --gdpr-accent-fg: #fff;
+    --gdpr-focus: #ffbf47;
+    --gdpr-radius: 6px;
+    --gdpr-z: 2000;
+}

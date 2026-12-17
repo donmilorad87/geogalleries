@@ -1,0 +1,13 @@
+# Third-party code, runtime data and binaries: graph only the project's own sources.
+**/vendor/
+**/node_modules/
+geogalleries.backend/storage/
+geogalleries.backend/public/build/
+geogalleries.backend/public/storage
+geogalleries.backend/public/images/flags/
+geogalleries.backend/database/seeders/data/photos/
+test-results/
+playwright-report/
+.playwright-mcp/
+.graphify/
+geogalleries.backend/resources/images/

@@ -1,0 +1,3 @@
+**/node_modules/**
+geogalleries.backend/vendor/**
+geogalleries.backend/public/build/**

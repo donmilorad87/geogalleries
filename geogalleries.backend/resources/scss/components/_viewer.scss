@@ -1,0 +1,271 @@
+@use '../abstracts' as *;
+
+// The gallery dialog and GeoViewer, styled after the reference template (toni.timeflyfishing.com geogals):
+// translucent dark-green box, pale-green Varela Round text, bouncing arrows, landscape place strip.
+$template-card: #f4f4f4;
+
+.geo-inline {
+    padding: 0 0.6rem 1rem;
+    border-radius: 4px;
+    background: $template-box;
+}
+
+.geo-viewer {
+    display: grid;
+
+    // minmax(0, …): the column must never grow with its content — carousels size their items from this width.
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    font-family: 'Varela Round', $font-family;
+    color: $template-text;
+
+    ::selection {
+        color: #fff;
+        background: rgb(57 90 67 / 70%);
+    }
+
+    a {
+        color: $color-link;
+    }
+
+    &__title {
+        margin: 0.75rem 0 0;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        text-align: center;
+        color: $template-text;
+    }
+
+    &__status:empty {
+        display: none;
+    }
+
+    &__status {
+        margin: 0;
+        text-align: center;
+    }
+
+    &__description {
+        text-align: justify;
+        hyphens: auto;
+        line-height: 1.45;
+
+        p {
+            margin: 0 0 0.75rem;
+            text-indent: 1.5rem;
+        }
+    }
+
+    &__author {
+        margin: 0;
+        font-size: 0.875rem;
+        text-align: right;
+    }
+
+    &__credits {
+        font-size: 0.8125rem;
+        line-height: 1.6;
+    }
+
+    &__credits-title {
+        margin: 0 0 0.25rem;
+        font-size: 0.9375rem;
+    }
+
+    &__credits-list {
+        margin: 0;
+        padding-left: 1.1rem;
+    }
+
+    &__map {
+        height: 25rem;
+        color: $color-ink; // Leaflet controls and tooltips are light-themed
+    }
+}
+
+// Story carousel: one big photo per geo gallery.
+.geo-story {
+    margin: 0;
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 778 / 451;
+        object-fit: cover;
+        border-radius: 3px;
+
+        &--empty {
+            background: rgb(0 0 0 / 25%);
+        }
+    }
+}
+
+// Place strip: a full-width landscape (one per gallery scene) behind the whole slide; the place's round photo
+// travels along it and the info card is pinned to the bottom. Fixed height: changing place never shifts the layout.
+$scenes: river, mountain, steppe, forest, beach, lake, canyon;
+$strip-card-width: 16rem;
+$strip-bubble: 5rem;
+
+.geo-strip {
+    position: relative;
+    height: 13rem;
+    overflow: hidden;
+    border-radius: 3px;
+
+    @media (max-width: $breakpoint-md) {
+        height: 18rem;
+    }
+
+    &__scene {
+        position: absolute;
+        inset: 0;
+        background: bottom / 100% 100% no-repeat;
+    }
+
+    @each $scene in $scenes {
+        &--#{$scene} &__scene {
+            background-image: url('/resources/images/scenes/#{$scene}.svg');
+        }
+    }
+
+    &__bubble {
+        --progress: 0;
+
+        position: absolute;
+        top: 1rem;
+        left: calc(2.75rem + var(--progress) * (100% - #{$strip-card-width} - #{$strip-bubble} - 6.5rem));
+        width: $strip-bubble;
+        height: $strip-bubble;
+        object-fit: cover;
+        border: 3px solid #fff;
+        border-radius: 50%;
+        box-shadow: 0 3px 10px rgb(0 0 0 / 55%);
+
+        &--empty {
+            background: rgb(0 0 0 / 25%);
+        }
+
+        @media (max-width: $breakpoint-md) {
+            left: calc(2.75rem + var(--progress) * (100% - #{$strip-bubble} - 5.5rem));
+        }
+    }
+
+    &__card {
+        position: absolute;
+        right: 3rem;
+        bottom: 0.5rem;
+        width: $strip-card-width;
+        max-height: calc(100% - 1rem);
+        overflow-y: auto;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.8125rem;
+        color: #333;
+        background: rgb(244 244 244 / 96%);
+        border-radius: 3px;
+        box-shadow: 0 3px 10px rgb(0 0 0 / 45%);
+
+        @media (max-width: $breakpoint-md) {
+            right: 0.5rem;
+            left: 0.5rem;
+            width: auto;
+            max-height: 10rem;
+        }
+    }
+
+    &__title {
+        margin: 0 0 0.4rem;
+        font-size: 0.875rem;
+        text-align: center;
+        color: #333;
+        text-shadow: none;
+    }
+
+    &__facts {
+        margin: 0;
+        padding-left: 1.1rem;
+        list-style: disc;
+    }
+
+    &__label {
+        color: #555;
+    }
+
+    &__description {
+        margin: 0.4rem 0 0;
+        color: #444;
+    }
+}
+
+// Story arrows: the neighbouring gallery's name appears beside the arrow on hover/focus.
+.story-nav__name {
+    position: absolute;
+    top: 50%;
+    max-width: min(16rem, 40vw);
+    padding: 0.35rem 0.6rem;
+    overflow: hidden;
+    border-radius: 0.4rem;
+    background: rgb(0 0 0 / 75%);
+    color: #fff;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-50%);
+    transition: opacity 0.15s ease, visibility 0.15s;
+    pointer-events: none;
+
+    .story-nav--prev & {
+        left: 100%;
+    }
+
+    .story-nav--next & {
+        right: 100%;
+    }
+
+    .story-nav:hover &,
+    .story-nav:focus-visible & {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+.owl--strip .owl__nav {
+    top: 2.5rem; // level with the round photo, clear of the bottom card
+    transform: none;
+}
+
+// Photo carousel of the selected place.
+.geo-photo {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+
+    &:focus-visible {
+        @include focus-ring;
+
+        outline-offset: -3px;
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+    }
+}
+
+// Story pager (StoryPager.js) inside the viewer: same look as the page pager, on the viewer's surface.
+.pager--story {
+    margin-top: 0;
+
+    .pager__link {
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+    }
+}

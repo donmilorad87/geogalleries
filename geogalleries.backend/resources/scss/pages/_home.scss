@@ -1,0 +1,6 @@
+@use '../abstracts' as *;
+
+// The page's h1 (layouts/app.blade.php): present for SEO and screen readers, not shown.
+.hero__title {
+    @include visually-hidden;
+}

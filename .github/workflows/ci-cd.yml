@@ -1,0 +1,343 @@
+name: CI/CD
+
+# Pull request into master, push or merge to master  → lint (report-only) + tests (API, web, E2E). Never deploys.
+# Push a release tag vX.Y.Z                          → the same, then 🏷️ Release check, then 🚀 Deploy.
+#   Release check: tag == "v" + package.json version, higher than every earlier release, commit already on master.
+# A merged pull request IS a push to master, so "push to master" covers both "pushed" and "PR merged".
+# Manual run (Actions → Run workflow): on a branch = checks only; on a tag = checks + redeploy of that release.
+# Deploy-only flag: `[deploy-only]` in the release commit's message, or the "Deploy only" box of a manual run on a tag,
+#   skips every test job: the release is only checked (🏷️), built and deployed.
+run-name: >-
+  ${{ startsWith(github.ref, 'refs/tags/')
+      && format('🚀 Release {0}', github.ref_name)
+      || github.event_name == 'pull_request'
+      && format('🔎 PR #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title)
+      || github.event_name == 'workflow_dispatch'
+      && format('🔁 Manual checks on {0} by {1}', github.ref_name, github.actor)
+      || format('✅ {0}: {1}', github.ref_name, github.event.head_commit.message) }}
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      deploy_only:
+        description: 'Deploy only: skip the tests (same as [deploy-only] in the release commit message)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  # Cancel superseded PR runs; never cancel a running deploy.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # implies `-eo pipefail`, so `cmd | tee log` still fails when cmd fails
+
+env:
+  NODE_VERSION: 26
+  FORCE_COLOR: 1
+  LARAVEL_IMAGE: geogalleries-laravel:ci
+
+jobs:
+  lint:
+    name: 🔍 Lint (report-only)
+    # Skipped by the deploy-only flag (see the header).
+    if: ${{ !(inputs.deploy_only || contains(github.event.head_commit.message, '[deploy-only]')) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      # Report-only for now: findings are listed in the summary but never fail the build.
+      # To make lint blocking later, remove `continue-on-error` from the two steps below.
+      - name: ESLint (JavaScript in geogalleries.backend/resources/js)
+        id: eslint
+        continue-on-error: true
+        run: npx eslint geogalleries.backend/resources/js | tee eslint.ci.log
+
+      - name: Stylelint (SCSS in geogalleries.backend/resources/scss)
+        id: stylelint
+        continue-on-error: true
+        run: npx stylelint "geogalleries.backend/resources/scss/**/*.scss" | tee stylelint.ci.log
+
+      - name: JS unit tests (node --test)
+        id: js-unit
+        if: ${{ !cancelled() }}
+        run: npm run test:unit | tee js-unit.ci.log
+
+      - name: Release-rules tests (check-release.sh)
+        id: release-rules
+        if: ${{ !cancelled() }}
+        run: tests/ci/check-release.test.sh | tee release-rules.ci.log
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "## 🔍 Lint (report-only — does not fail the build)"
+            echo "- ESLint: **$(grep -oE '[0-9]+ problems?' eslint.ci.log | tail -1 || echo 'no problems')**"
+            echo "- Stylelint: **$(grep -cE '^\s+[0-9]+:[0-9]+' stylelint.ci.log || true) problems**"
+          } >> "$GITHUB_STEP_SUMMARY"
+          scripts/ci/summary.sh "ESLint" "${{ steps.eslint.outcome }}" eslint.ci.log
+          scripts/ci/summary.sh "Stylelint" "${{ steps.stylelint.outcome }}" stylelint.ci.log
+          scripts/ci/summary.sh "JS unit tests" "${{ steps.js-unit.outcome }}" js-unit.ci.log
+          scripts/ci/summary.sh "Release rules" "${{ steps.release-rules.outcome }}" release-rules.ci.log
+
+  image:
+    name: 🐳 Build Docker image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # The PHP 8.6 image takes minutes to compile: build it once per Dockerfile/composer change, then every test job
+      # restores it from this cache (.github/actions/start-stack).
+      - name: Restore cached Laravel image
+        id: image-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: /tmp/laravel-image.tar
+          key: laravel-image-${{ hashFiles('Docker/Laravel/**', 'geogalleries.backend/composer.json', 'geogalleries.backend/composer.lock') }}
+
+      - name: Build Laravel image (PHP 8.6)
+        if: steps.image-cache.outputs.cache-hit != 'true'
+        run: |
+          # Downloads (Debian, NodeSource, Packagist) fail now and then: up to 3 attempts; finished layers are reused.
+          for attempt in 1 2 3; do
+            if docker build -f Docker/Laravel/Dockerfile -t "$LARAVEL_IMAGE" .; then break; fi
+            if [ "$attempt" = 3 ]; then echo "::error::Docker image build failed 3 times"; exit 1; fi
+            echo "::warning::Docker image build failed (attempt $attempt of 3), retrying in 30 s"
+            sleep 30
+          done
+          docker save "$LARAVEL_IMAGE" -o /tmp/laravel-image.tar
+
+      - name: Save Laravel image for the test jobs
+        if: steps.image-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: /tmp/laravel-image.tar
+          key: ${{ steps.image-cache.outputs.cache-primary-key }}
+
+      - name: Summary
+        run: |
+          state="${{ steps.image-cache.outputs.cache-hit == 'true' && 'reused from cache' || 'built' }}"
+          echo "## 🐳 Docker image: $state (PHP 8.6)" >> "$GITHUB_STEP_SUMMARY"
+
+  api:
+    name: 🧪 PHPUnit — API
+    # Skipped by the deploy-only flag (see the header).
+    if: ${{ !(inputs.deploy_only || contains(github.event.head_commit.message, '[deploy-only]')) }}
+    needs: image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/start-stack
+
+      - name: PHPUnit — API (tests/Feature/Api)
+        id: tests
+        run: docker compose exec -T -u www-data laravel vendor/bin/phpunit --testsuite Api --colors=never | tee php-api.ci.log
+
+      - name: Laravel log on failure
+        if: ${{ failure() }}
+        run: docker compose exec -T laravel sh -c 'tail -n 100 storage/logs/laravel-*.log' || true
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: |
+          echo "## 🧪 PHPUnit — API (PHP $(docker compose exec -T laravel php -r 'echo PHP_VERSION;'), MariaDB 12.3)" >> "$GITHUB_STEP_SUMMARY"
+          scripts/ci/summary.sh "PHPUnit — API" "${{ steps.tests.outcome }}" php-api.ci.log
+
+  web:
+    name: 🌐 PHPUnit — web routes
+    # Skipped by the deploy-only flag (see the header).
+    if: ${{ !(inputs.deploy_only || contains(github.event.head_commit.message, '[deploy-only]')) }}
+    needs: image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/start-stack
+
+      - name: PHPUnit — web routes (tests/Feature/Web)
+        id: tests
+        run: docker compose exec -T -u www-data laravel vendor/bin/phpunit --testsuite Web --colors=never | tee php-web.ci.log
+
+      - name: Laravel log on failure
+        if: ${{ failure() }}
+        run: docker compose exec -T laravel sh -c 'tail -n 100 storage/logs/laravel-*.log' || true
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: |
+          echo "## 🌐 PHPUnit — web routes (PHP $(docker compose exec -T laravel php -r 'echo PHP_VERSION;'), MariaDB 12.3)" >> "$GITHUB_STEP_SUMMARY"
+          scripts/ci/summary.sh "PHPUnit — web routes" "${{ steps.tests.outcome }}" php-web.ci.log
+
+  e2e:
+    name: 🎭 E2E (Playwright)
+    # Skipped by the deploy-only flag (see the header).
+    if: ${{ !(inputs.deploy_only || contains(github.event.head_commit.message, '[deploy-only]')) }}
+    needs: image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/start-stack
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install Playwright
+        id: playwright
+        run: |
+          npm ci
+          echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: browser-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        run: |
+          if [[ "${{ steps.browser-cache.outputs.cache-hit }}" == "true" ]]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+
+      - name: E2E (Playwright, desktop + mobile)
+        id: e2e
+        run: npx playwright test | tee e2e.ci.log
+
+      - name: Laravel log on failure
+        if: ${{ failure() }}
+        run: docker compose exec -T laravel sh -c 'tail -n 100 storage/logs/laravel-*.log' || true
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: |
+          echo "## 🎭 E2E" >> "$GITHUB_STEP_SUMMARY"
+          scripts/ci/summary.sh "Playwright (desktop + mobile)" "${{ steps.e2e.outcome }}" e2e.ci.log
+          echo "Full HTML report: **playwright-report** artifact on this run." >> "$GITHUB_STEP_SUMMARY"
+
+  bundle:
+    name: 📦 Release bundle
+    needs: [image, api, web, e2e]
+    # Skipped tests (deploy-only flag) must not stop it; a failed or cancelled job still does.
+    if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/') && needs.image.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # Built from the same image the tests just passed in, and deployed as-is.
+      - name: Restore Laravel Docker image
+        uses: actions/cache/restore@v6
+        with:
+          path: /tmp/laravel-image.tar
+          key: laravel-image-${{ hashFiles('Docker/Laravel/**', 'geogalleries.backend/composer.json', 'geogalleries.backend/composer.lock') }}
+          fail-on-cache-miss: true
+
+      - name: Build release bundle
+        run: |
+          docker load -i /tmp/laravel-image.tar
+          scripts/build-release.sh release
+          tar -czf release.tar.gz release
+          echo "## 📦 Release bundle: $(find release -type f | wc -l) files, $(du -sh release.tar.gz | cut -f1) compressed" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+    name: 🏷️ Release check
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # all tags and master, to compare versions and write release notes
+
+      - name: Validate tag (version bump, on master)
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          MAIN_BRANCH_REF: origin/master
+        run: scripts/ci/check-release.sh
+
+  deploy:
+    name: 🚀 Deploy to geogallery.blazingsun.space
+    needs: [lint, bundle, release]
+    # Skipped tests (deploy-only flag) must not stop it; a failed or cancelled job still does.
+    if: ${{ !cancelled() && !failure() && startsWith(github.ref, 'refs/tags/') && needs.bundle.result == 'success' && needs.release.result == 'success' }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: https://geogallery.blazingsun.space/
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: What is being deployed
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          line="Deploying $RELEASE_TAG (commit ${GITHUB_SHA:0:7}, by @$ACTOR)"
+          echo "$line"
+          echo "## 🚀 $line" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+
+      - name: Unpack release bundle
+        run: tar -xzf release.tar.gz
+
+      - name: Deploy over SSH (maintenance → rsync → migrate → legal/FAQ/admin → live → smoke test)
+        env:
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          # First admin portal account (created only while none exists; scripts/deploy.sh).
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME }}
+          ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          chmod 600 "$key"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          SSH_KEY_FILE="$key" scripts/deploy.sh

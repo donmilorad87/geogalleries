@@ -1,0 +1,45 @@
+@use '../abstracts' as *;
+
+// Store product page: photos on the left, the buy box beside them (below on phones).
+.product {
+    display: grid;
+    gap: $space-4;
+
+    @include from($breakpoint-lg) {
+        grid-template-columns: 2fr 1fr;
+        align-items: start;
+    }
+
+    &__photos {
+        display: grid;
+        gap: $space-3;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__photo img {
+        width: 100%;
+        height: auto;
+        border-radius: $radius;
+    }
+
+    &__caption,
+    &__note {
+        margin: $space-1 0 0;
+        font-size: 0.875rem;
+        color: $color-text-muted;
+    }
+
+    &__price {
+        margin: 0 0 $space-3;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: $color-heading;
+    }
+
+    &__buy legend {
+        margin-bottom: $space-2;
+        font-weight: 600;
+    }
+}

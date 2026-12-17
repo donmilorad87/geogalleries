@@ -1,0 +1,132 @@
+@use '../abstracts' as *;
+
+// Owl Carousel-style slider (resources/js/components/OwlCarousel.js).
+.owl {
+    position: relative;
+    min-width: 0; // never let the stage's width widen the parent (layout() sizes items from the parent)
+
+    &__stage-outer {
+        overflow: hidden;
+        touch-action: pan-y; // vertical page scroll stays native; horizontal moves the carousel
+        cursor: grab;
+        user-select: none;
+
+        &.is-dragging {
+            cursor: grabbing;
+        }
+    }
+
+    &__stage {
+        display: flex;
+        will-change: transform;
+    }
+
+    &__item {
+        flex: 0 0 auto;
+        min-width: 0;
+    }
+
+    // Bouncing chevrons like the reference's arrows.
+    &__nav {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        transform: translateY(-50%);
+        cursor: pointer;
+
+        &--prev {
+            left: 0.25rem;
+        }
+
+        &--next {
+            right: 0.25rem;
+        }
+
+        &:disabled {
+            opacity: 0.25;
+            cursor: default;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    &__arrow {
+        width: 1.1rem;
+        height: 1.1rem;
+        border-top: 3px solid #fff;
+        border-left: 3px solid #fff;
+        filter: drop-shadow(0 1px 2px rgb(0 0 0 / 80%));
+    }
+
+    &__nav--prev &__arrow {
+        transform: rotate(-45deg);
+        animation: owl-bounce-left 1.6s ease-in-out infinite;
+    }
+
+    &__nav--next &__arrow {
+        transform: rotate(135deg);
+        animation: owl-bounce-right 1.6s ease-in-out infinite;
+    }
+
+    &__nav:disabled &__arrow {
+        animation: none;
+    }
+
+    &--static &__nav {
+        visibility: hidden;
+    }
+
+    &__dots {
+        display: flex;
+        justify-content: center;
+        gap: 0.4rem;
+        padding-top: $space-2;
+    }
+
+    &__dot {
+        width: 0.7rem;
+        height: 0.7rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 35%);
+        cursor: pointer;
+
+        &[aria-current='true'] {
+            background: $color-viewer-text;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    @include reduced-motion {
+        &__stage {
+            transition: none !important;
+        }
+
+        &__arrow {
+            animation: none !important;
+        }
+    }
+}
+
+@keyframes owl-bounce-left {
+    0%, 100% { translate: 0 0; }
+    50% { translate: -5px 0; }
+}
+
+@keyframes owl-bounce-right {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 5px 0; }
+}

@@ -1,0 +1,313 @@
+@use '../abstracts' as *;
+
+// fancyBox-3-style photo viewer (resources/js/components/Fancybox.js).
+.fancybox {
+    --fancybox-fade: 1;
+
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    color: #eee;
+    background: transparent;
+    font-family: -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, arial, sans-serif;
+
+    &::backdrop {
+        background: transparent;
+    }
+
+    &__bg {
+        position: absolute;
+        inset: 0;
+        background: #1e1e1e;
+        opacity: calc(0.92 * var(--fancybox-fade));
+    }
+
+    &__ui {
+        transition: opacity 0.25s;
+    }
+
+    &.is-idle &__ui {
+        opacity: 0;
+    }
+
+    &__infobar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 3;
+        padding: 0.9rem 1rem;
+        font-size: 0.8125rem;
+        color: #ccc;
+        text-shadow: 0 0 1px #000;
+    }
+
+    &__toolbar {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        background: rgb(30 30 30 / 60%);
+    }
+
+    &__toolbar-counter {
+        min-width: 3.5rem;
+        font-size: 0.875rem;
+        text-align: center;
+    }
+
+    &__button {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 0;
+        color: #ccc;
+        background: none;
+        cursor: pointer;
+
+        &:hover {
+            color: #fff;
+        }
+
+        &[aria-pressed='true'] {
+            color: #6fc0ff;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+
+            outline-offset: -3px;
+        }
+    }
+
+    // Icons drawn with CSS masks of inline SVG paths (no icon font, no image requests).
+    &__icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        background: currentcolor;
+        mask: var(--icon) center / contain no-repeat;
+
+        &--prev { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M20 12H5M11 5l-7 7 7 7'/%3E%3C/svg%3E"); }
+        &--next { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M4 12h15M13 5l7 7-7 7'/%3E%3C/svg%3E"); }
+        &--play { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4l13 8-13 8z'/%3E%3C/svg%3E"); }
+        &--fullscreen { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='4' y='6' width='16' height='12'/%3E%3C/svg%3E"); }
+        &--zoom { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E"); }
+        &--thumbs { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h5v5H3zm6.5 0h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zm6.5 0h5v5h-5zM16 9.5h5v5h-5zM3 16h5v5H3zm6.5 0h5v5h-5zM16 16h5v5h-5z'/%3E%3C/svg%3E"); }
+        &--download { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 4v11M6 10l6 6 6-6M4 20h16'/%3E%3C/svg%3E"); }
+        &--share { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 4l8 7-8 7v-4c-6 0-9 2-12 6 1-6 4-11 12-12z'/%3E%3C/svg%3E"); }
+        &--close { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E"); }
+    }
+
+    &--playing &__icon--play {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h4v16H6zm8 0h4v16h-4z'/%3E%3C/svg%3E");
+    }
+
+    &__stage {
+        position: absolute;
+        inset: 2.75rem 0 4.5rem;
+        z-index: 1;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+
+        &.is-dragging {
+            cursor: grabbing;
+        }
+    }
+
+    &--thumbs &__stage {
+        bottom: 9rem;
+    }
+
+    &__track {
+        display: flex;
+        width: 300%;
+        height: 100%;
+        will-change: transform;
+    }
+
+    &__slide {
+        display: grid;
+        flex: 0 0 33.3333%;
+        place-items: center;
+        padding: 0 3.5rem;
+
+        @media (max-width: $breakpoint-md) {
+            padding: 0 0.25rem;
+        }
+    }
+
+    &__image {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        cursor: zoom-in;
+        user-select: none;
+
+        &.is-zoomed {
+            cursor: move;
+        }
+    }
+
+    &__arrow {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 3.5rem;
+        height: 6rem;
+        padding: 0;
+        border: 0;
+        color: #ccc;
+        background: none;
+        transform: translateY(-50%);
+        cursor: pointer;
+
+        &--left {
+            left: 0;
+        }
+
+        &--right {
+            right: 0;
+        }
+
+        &:hover {
+            color: #fff;
+        }
+
+        .fancybox__icon {
+            width: 1.75rem;
+            height: 1.75rem;
+            filter: drop-shadow(0 0 2px #000);
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    &--single &__arrow,
+    &--single &__toolbar-counter,
+    &--single &__infobar {
+        display: none;
+    }
+
+    &__caption {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 2;
+        padding: 1.5rem 1rem 1rem;
+        font-size: 0.875rem;
+        background: linear-gradient(to top, rgb(0 0 0 / 85%), transparent);
+
+        a {
+            color: #9fd4ff;
+        }
+    }
+
+    &--thumbs &__caption {
+        bottom: 6rem;
+    }
+
+    &__caption-title {
+        display: block;
+    }
+
+    &__credit {
+        color: #ccc;
+        font-size: 0.8125rem;
+    }
+
+    &__thumbs {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 2;
+        display: none;
+        gap: 0.4rem;
+        padding: 0.5rem;
+        overflow-x: auto;
+        background: #111;
+        scrollbar-width: thin;
+    }
+
+    &--thumbs &__thumbs {
+        display: flex;
+    }
+
+    &__thumb {
+        flex: 0 0 auto;
+        width: 6.5rem;
+        height: 4.75rem;
+        padding: 0;
+        border: 3px solid transparent;
+        background: none;
+        cursor: pointer;
+        opacity: 0.75;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &[aria-current='true'] {
+            border-color: #4ea7f9;
+            opacity: 1;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    &__progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 4;
+        width: 0;
+        height: 3px;
+        background: #4ea7f9;
+    }
+
+    &__toast {
+        position: absolute;
+        bottom: 50%;
+        left: 50%;
+        z-index: 5;
+        margin: 0;
+        padding: 0.6rem 1rem;
+        border-radius: $radius;
+        background: rgb(0 0 0 / 85%);
+        transform: translateX(-50%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+
+        &.is-visible {
+            opacity: 1;
+        }
+    }
+}
+
+@keyframes fancybox-progress {
+    from { width: 0; }
+    to { width: 100%; }
+}

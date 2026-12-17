@@ -1,0 +1,65 @@
+@use 'sass:map';
+
+// Theme tokens: one SCSS map per theme, emitted as CSS custom properties on <html data-theme="…">.
+// Components read them only through the $color-* variables in abstracts/_variables.scss (var(--…)), never raw colours.
+// Dark (the reference look) is the default; the inline script in layouts/app.blade.php sets data-theme before
+// first paint (saved choice, else the OS setting). Text pairs are ≥ 4.5:1 on their panel over the brightest background.
+$themes: (
+    dark: (
+        color-panel: rgb(57 72 67 / 62%), // same transparency as the header and footer
+        color-frame: rgb(57 72 67 / 62%),
+        color-panel-solid: #3d4c47,
+        color-panel-deep: rgb(0 0 0 / 50%),
+        color-panel-inset: rgb(0 0 0 / 22%),
+        color-heading: #aacec3,
+        color-text: #f2f7f4,
+        color-text-muted: #cfe0d8,
+        color-link: #c8ecdc,
+        color-border: rgb(255 255 255 / 16%),
+        color-danger-text: #ffc2bb,
+        color-success-text: #bff0c9,
+        color-info-text: #cfe6ff,
+        text-shadow: 0 1px 2px rgb(0 0 0 / 70%),
+        template-box: rgb(46 61 55 / 90%),
+        template-text: #aacec3,
+        scrollbar-thumb: #5f8a73,
+        scrollbar-track: #2c3a35,
+    ),
+    light: (
+        color-panel: rgb(232 244 237 / 74%), // same as the header and footer
+        color-frame: rgb(232 244 237 / 74%),
+        color-panel-solid: #e8f2ec,
+        color-panel-deep: rgb(47 107 79 / 16%),
+        color-panel-inset: rgb(255 255 255 / 50%),
+        color-heading: #1f5c40,
+        color-text: #14261c,
+        color-text-muted: #3c5246,
+        color-link: #1b5e3f,
+        color-border: rgb(0 0 0 / 12%),
+        color-danger-text: #8c1d17,
+        color-success-text: #175f28,
+        color-info-text: #1d4f7a,
+        text-shadow: 0 1px 1px rgb(255 255 255 / 60%),
+        template-box: rgb(240 248 243 / 90%),
+        template-text: #1f3a2e,
+        scrollbar-thumb: #5f9478,
+        scrollbar-track: #dcebe2,
+    ),
+);
+
+@mixin theme-tokens($name) {
+    color-scheme: $name;
+
+    @each $token, $value in map.get($themes, $name) {
+        --#{$token}: #{$value};
+    }
+}
+
+:root,
+[data-theme='dark'] {
+    @include theme-tokens(dark);
+}
+
+[data-theme='light'] {
+    @include theme-tokens(light);
+}

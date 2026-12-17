@@ -1,0 +1,95 @@
+@use '../abstracts' as *;
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    text-size-adjust: 100%;
+
+    // Always reserve the scrollbar's space: short pages (no scrollbar) and long ones keep the same width, no shift.
+    scrollbar-gutter: stable;
+
+    // Green scrollbar in the theme's colours (standard properties; Chromium, Firefox and Safari honour them).
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+// Inner scroll areas (thumbnail strips, info cards) follow the same colours.
+* {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+body {
+    position: relative;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: $font-family;
+    line-height: 1.5;
+    color: $color-text;
+}
+
+img,
+video,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+a {
+    color: $color-link;
+}
+
+h1,
+h2 {
+    color: $color-heading;
+    text-shadow: $text-shadow;
+}
+
+:focus-visible {
+    @include focus-ring;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.2;
+    margin: 0 0 $space-3;
+}
+
+.visually-hidden {
+    @include visually-hidden;
+}
+
+.skip-link {
+    @include visually-hidden;
+
+    &:focus {
+        position: fixed;
+        top: $space-2;
+        left: $space-2;
+        z-index: 100;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: $space-2 $space-3;
+        clip-path: none;
+        color: $color-ink;
+        background: $color-surface;
+        border-radius: $radius;
+    }
+}

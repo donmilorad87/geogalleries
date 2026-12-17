@@ -1,0 +1,28 @@
+// Admin portal (layouts/admin.blade.php): the site's theme tokens and form/table components, its own dashboard shell.
+@use 'base/theme';
+@use 'base/reset';
+@use 'components/button';
+@use 'components/form';
+@use 'components/alert';
+@use 'components/card';
+@use 'components/badge';
+@use 'components/lists';
+@use 'components/page-header';
+@use 'components/theme-toggle';
+@use 'components/admin';
+@use 'admin/layout';
+@use '../../vendor/blazingsun/laravel-gdpr/resources/scss/gdpr';
+@use '../../vendor/blazingsun/laravel-gdpr/resources/scss/gdpr-admin';
+
+// GDPR admin UI in the admin theme (same tokens as app.scss).
+:root {
+    --gdpr-bg: var(--color-panel-solid);
+    --gdpr-fg: var(--color-text);
+    --gdpr-muted: var(--color-text-muted);
+    --gdpr-line: var(--color-border);
+    --gdpr-accent: #2f6b4f;
+    --gdpr-accent-fg: #fff;
+    --gdpr-focus: #ffbf47;
+    --gdpr-radius: 6px;
+    --gdpr-z: 2000;
+}

@@ -1,0 +1,34 @@
+{
+ "en": [
+  ["What is Geo Galleries?", "Photo galleries of real places — mountains, rivers, lakes, canyons — each place pinned on the map with its own photos and facts."],
+  ["How do I publish a gallery?", "Register and activate your account from the e-mail we send. Then create a gallery, accept the Terms and Conditions, add at least one place with photos and a spot on the map, and submit it. An administrator reviews it and publishes it, usually within a few days."],
+  ["Which photos may I upload?", "Only photos you took yourself or have the right to publish. JPEG, PNG or WebP, up to 12 MB and 24 megapixels each, 20 at a time. Photos are resized and their location data (EXIF/GPS) is removed automatically."],
+  ["Why is my changed gallery not visible any more?", "Every change to a published gallery is reviewed again before it is public. Until then visitors see nothing; you and the administrators can still open it."],
+  ["How do competitions work?", "While a competition is open, owners can enter their published galleries. Every verified user has one vote per competition and cannot vote for their own gallery. Results are shown when the competition ends."],
+  ["How do I delete my account or download my data?", "Sign in and open Privacy in the menu: there you can download all your data or delete your account with all galleries, photos and votes."],
+  ["Who took the photos of the galleries by Geo Galleries?", "They come from Wikimedia Commons under free licences. Every gallery lists the authors and licences under \"Photo credits\", and each photo's caption links to its source."]
+ ],
+ "sr": [
+  ["Šta su Geo Galerije?", "Galerije fotografija stvarnih mesta — planina, reka, jezera, kanjona — gde je svako mesto označeno na mapi, sa svojim fotografijama i podacima."],
+  ["Kako da objavim galeriju?", "Registrujte se i aktivirajte nalog preko e-poruke koju šaljemo. Zatim napravite galeriju, prihvatite Uslove korišćenja, dodajte bar jedno mesto sa fotografijama i lokacijom na mapi i pošaljite je na pregled. Administrator je pregleda i objavi, obično za nekoliko dana."],
+  ["Koje fotografije smem da postavim?", "Samo fotografije koje ste sami snimili ili imate pravo da ih objavite. JPEG, PNG ili WebP, do 12 MB i 24 megapiksela po fotografiji, do 20 odjednom. Fotografije se automatski smanjuju, a podaci o lokaciji (EXIF/GPS) uklanjaju."],
+  ["Zašto se moja izmenjena galerija više ne vidi?", "Svaka izmena objavljene galerije ponovo se pregleda pre nego što postane javna. Do tada je posetioci ne vide; vi i administratori i dalje možete da je otvorite."],
+  ["Kako funkcionišu takmičenja?", "Dok je takmičenje otvoreno, vlasnici prijavljuju svoje objavljene galerije. Svaki verifikovani korisnik ima jedan glas po takmičenju i ne može da glasa za svoju galeriju. Rezultati se prikazuju kada se takmičenje završi."],
+  ["Kako da obrišem nalog ili preuzmem svoje podatke?", "Prijavite se i u meniju otvorite Privatnost: tamo možete da preuzmete sve svoje podatke ili obrišete nalog sa svim galerijama, fotografijama i glasovima."],
+  ["Ko je snimio fotografije galerija „by Geo Galleries”?", "Potiču sa Wikimedia Commons-a, pod slobodnim licencama. Svaka galerija navodi autore i licence u delu „Autori fotografija”, a opis svake fotografije vodi do izvora."]
+ ],
+ "fr": [
+  ["Qu'est-ce que Geo Galleries ?", "Des galeries de photos de lieux réels — montagnes, rivières, lacs, canyons — chaque lieu étant placé sur la carte avec ses propres photos et informations."],
+  ["Comment publier une galerie ?", "Inscrivez-vous et activez votre compte depuis l'e-mail envoyé. Créez ensuite une galerie, acceptez les Conditions d'utilisation, ajoutez au moins un lieu avec des photos et sa position sur la carte, puis soumettez-la. Un administrateur la vérifie et la publie, généralement en quelques jours."],
+  ["Quelles photos puis-je envoyer ?", "Uniquement des photos que vous avez prises ou que vous avez le droit de publier. JPEG, PNG ou WebP, jusqu'à 12 Mo et 24 mégapixels chacune, 20 à la fois. Elles sont redimensionnées et leurs données de localisation (EXIF/GPS) supprimées automatiquement."],
+  ["Comment fonctionnent les concours ?", "Pendant qu'un concours est ouvert, les propriétaires y inscrivent leurs galeries publiées. Chaque utilisateur vérifié dispose d'un vote par concours et ne peut pas voter pour sa propre galerie. Les résultats sont affichés à la fin du concours."],
+  ["Comment supprimer mon compte ou télécharger mes données ?", "Connectez-vous et ouvrez Confidentialité dans le menu : vous pouvez y télécharger toutes vos données ou supprimer votre compte avec toutes vos galeries, photos et votes."]
+ ],
+ "es": [
+  ["¿Qué es Geo Galleries?", "Galerías de fotos de lugares reales — montañas, ríos, lagos, cañones — con cada lugar marcado en el mapa y sus propias fotos y datos."],
+  ["¿Cómo publico una galería?", "Regístrate y activa tu cuenta desde el correo que enviamos. Después crea una galería, acepta los Términos y condiciones, añade al menos un lugar con fotos y su posición en el mapa y envíala. Un administrador la revisa y la publica, normalmente en pocos días."],
+  ["¿Qué fotos puedo subir?", "Solo fotos que hayas hecho tú o que tengas derecho a publicar. JPEG, PNG o WebP, hasta 12 MB y 24 megapíxeles cada una, 20 a la vez. Se redimensionan y sus datos de ubicación (EXIF/GPS) se eliminan automáticamente."],
+  ["¿Cómo funcionan los concursos?", "Mientras un concurso está abierto, los propietarios inscriben sus galerías publicadas. Cada usuario verificado tiene un voto por concurso y no puede votar por su propia galería. Los resultados se muestran al terminar."],
+  ["¿Cómo borro mi cuenta o descargo mis datos?", "Inicia sesión y abre Privacidad en el menú: allí puedes descargar todos tus datos o borrar tu cuenta con todas tus galerías, fotos y votos."]
+ ]
+}

@@ -1,0 +1,47 @@
+// Theme after toni.timeflyfishing.com: translucent green panels over a natural photo background.
+// Colours that change between the dark (default) and light theme are CSS custom properties, set in base/_theme.scss
+// on <html data-theme>; text pairs are ≥ 4.5:1 against their panel over the brightest part of the background.
+$color-panel: var(--color-panel);
+$color-frame: var(--color-frame);
+$color-panel-solid: var(--color-panel-solid);
+$color-panel-deep: var(--color-panel-deep);
+$color-panel-inset: var(--color-panel-inset);
+$color-heading: var(--color-heading);
+$color-text: var(--color-text);
+$color-text-muted: var(--color-text-muted);
+$color-link: var(--color-link);
+$color-border: var(--color-border);
+$color-danger-text: var(--color-danger-text);
+$color-success-text: var(--color-success-text);
+$color-info-text: var(--color-info-text);
+$text-shadow: var(--text-shadow);
+$template-box: var(--template-box);
+$template-text: var(--template-text);
+$shadow-panel: 0 0 6px rgb(0 0 0 / 33%) inset, 0 8px 24px rgb(0 0 0 / 35%);
+$shadow-card: 0 0 3px rgb(0 0 0 / 43%) inset, 0 4px 12px rgb(0 0 0 / 30%);
+$color-primary: #2f6b4f;
+$color-primary-dark: #22513b;
+$color-surface: #fff; // light surfaces: form inputs, map popups
+$color-ink: #1d2a24; // text on light surfaces
+$color-ink-muted: #4b5a52;
+$color-danger: #b3261e;
+$color-danger-dark: #8c1d17;
+$color-success: #1e7a34;
+$color-success-dark: #175f28;
+$color-focus: #ffbf47;
+$color-accent: #c2410c;
+$color-viewer-bg: #14201a;
+$color-viewer-surface: #1f3027;
+$color-viewer-text: #eef4ef;
+$color-viewer-muted: #b9c9bd;
+$font-family: 'Varela Round', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, arial, sans-serif;
+$radius: 6px;
+$radius-lg: 6px;
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 1rem;
+$space-4: 1.5rem;
+$space-5: 2rem;
+$breakpoint-md: 48rem;
+$breakpoint-lg: 64rem;
+$content-width: 66rem;

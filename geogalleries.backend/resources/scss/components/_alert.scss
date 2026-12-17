@@ -1,0 +1,23 @@
+@use '../abstracts' as *;
+
+.alert {
+    margin: 0 0 $space-3;
+    padding: $space-3;
+    border-left: 4px solid currentcolor;
+    border-radius: $radius;
+    background: $color-panel-deep;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+
+    &--success {
+        color: $color-success-text;
+    }
+
+    &--error {
+        color: $color-danger-text;
+    }
+
+    &--info {
+        color: $color-info-text;
+    }
+}
