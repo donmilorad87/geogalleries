@@ -17,7 +17,8 @@
                     <label class="checkbox">
                         <input class="checkbox__input" type="checkbox" name="accept_terms" value="1" required @checked(old('accept_terms'))
                             @error('accept_terms') aria-invalid="true" aria-describedby="accept_terms-error" @enderror>
-                        <span>{!! __('I accept the :terms and confirm that I took the photos I upload or have the right to publish them.', ['terms' => '<a href="'.e(route('gdpr.policy.show', 'terms')).'" target="_blank" rel="noopener">'.e(__('Terms and Conditions')).'</a>']) !!}</span>
+                        {{-- The sentence can be an admin-entered translation: escape it, then put in only our own link. --}}
+                        <span>{!! str_replace(':terms', '<a href="'.e(route('gdpr.policy.show', 'terms')).'" target="_blank" rel="noopener">'.e(__('Terms and Conditions')).'</a>', e(__('I accept the :terms and confirm that I took the photos I upload or have the right to publish them.'))) !!}</span>
                     </label>
                     @error('accept_terms') <p class="field__error" id="accept_terms-error">{{ $message }}</p> @enderror
                 </div>

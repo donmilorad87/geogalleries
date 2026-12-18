@@ -36,14 +36,17 @@ class AppServiceProvider extends ServiceProvider
         // Admin portal accounts (guard "admin"). The site account counts too, so the GDPR package never erases it as an
         // inactive account nor lets it be deleted (Gdpr::isAdmin) — nobody signs in to it, admins work as it.
         Gate::define('admin', fn (Admin|User $user) => $user instanceof Admin || $user->is_site);
-        // Two limits: 10/min per account + IP (one person's typos never lock out others on a shared IP) and
-        // 30/min per IP across all accounts (stops one machine spraying passwords over many usernames).
+        // Three limits: 10/min per account + IP (one person's typos never lock out others on a shared IP), 30/min per IP
+        // across all accounts (one machine spraying many usernames) and 100/hour per account across all IPs (many machines
+        // guessing one password; the price is that a flood can lock that account's login for up to an hour).
         RateLimiter::for('login', function (Request $request) {
             $login = $request->input('login');
+            $account = is_string($login) ? Str::lower($login) : '';
 
             return [
-                Limit::perMinute(10)->by('account|'.(is_string($login) ? Str::lower($login) : '').'|'.$request->ip()),
+                Limit::perMinute(10)->by('account|'.$account.'|'.$request->ip()),
                 Limit::perMinute(30)->by('ip|'.$request->ip()),
+                Limit::perHour(100)->by('account-all-ips|'.$account),
             ];
         });
     }

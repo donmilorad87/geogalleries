@@ -67,6 +67,17 @@ class LoginTest extends TestCase
         $this->post('/login', ['login' => 'drhouse', 'password' => 'Password1!'])->assertStatus(429);
     }
 
+    public function test_one_account_is_capped_across_many_ips(): void
+    {
+        // 10/min per account + IP alone would let 100 IPs try 1000 passwords a minute on one (admin) account.
+        foreach (range(1, 100) as $n) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.{$n}.1"])
+                ->post('/login', ['login' => 'drhouse', 'password' => 'Wrong1!']);
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '10.9.9.9'])
+            ->post('/login', ['login' => 'DrHouse', 'password' => 'Password1!'])->assertStatus(429);
+    }
+
     public function test_a_non_string_login_is_a_validation_error_not_a_crash(): void
     {
         $this->post('/login', ['login' => ['x'], 'password' => 'x'])->assertSessionHasErrors('login');

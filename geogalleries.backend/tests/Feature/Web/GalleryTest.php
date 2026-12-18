@@ -4,8 +4,10 @@ namespace Tests\Feature\Web;
 
 use App\Models\Admin;
 use App\Models\GeoGallery;
+use App\Models\Translation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -17,6 +19,18 @@ class GalleryTest extends TestCase
     public function test_unverified_users_cannot_create_galleries(): void
     {
         $this->actingAs(User::factory()->unverified()->create())->get('/galleries/create')->assertRedirect('/email/verify');
+    }
+
+    public function test_an_admin_translation_of_the_terms_line_is_shown_as_text_not_html(): void
+    {
+        $key = 'I accept the :terms and confirm that I took the photos I upload or have the right to publish them.';
+        Translation::create(['locale' => 'en', 'group' => '*', 'key' => $key, 'key_hash' => sha1($key), 'value' => '<script>alert(1)</script> :terms']);
+        Cache::flush();
+
+        $this->actingAs(User::factory()->create())->get('/galleries/create')->assertOk()
+            ->assertDontSee('<script>alert(1)</script>', false)
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+            ->assertSee('rel="noopener">', false);
     }
 
     public function test_creating_a_gallery_makes_a_draft_with_a_stable_slug(): void
