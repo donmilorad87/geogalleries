@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "blazingsun/laravel-gdpr",
-            "version": "v1.0.0",
+            "version": "v1.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/donmilorad87/laravel-gdpr.git",
-                "reference": "f1c41112bfe46c8188155c5f6491aaf5238a940f"
+                "reference": "e97a6ddfb18a6219a729115f9c9801a4e7804433"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/donmilorad87/laravel-gdpr/zipball/f1c41112bfe46c8188155c5f6491aaf5238a940f",
-                "reference": "f1c41112bfe46c8188155c5f6491aaf5238a940f",
+                "url": "https://api.github.com/repos/donmilorad87/laravel-gdpr/zipball/e97a6ddfb18a6219a729115f9c9801a4e7804433",
+                "reference": "e97a6ddfb18a6219a729115f9c9801a4e7804433",
                 "shasum": ""
             },
             "require": {
@@ -81,10 +81,10 @@
                 "privacy"
             ],
             "support": {
-                "source": "https://github.com/donmilorad87/laravel-gdpr/tree/v1.0.0",
+                "source": "https://github.com/donmilorad87/laravel-gdpr/tree/v1.0.2",
                 "issues": "https://github.com/donmilorad87/laravel-gdpr/issues"
             },
-            "time": "2026-12-17T22:48:44+00:00"
+            "time": "2026-12-18T02:10:40+00:00"
         },
         {
             "name": "brick/math",
