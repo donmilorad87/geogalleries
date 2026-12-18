@@ -1,7 +1,6 @@
 import '@fontsource/varela-round/400.css'; // the site typeface (as on toni.timeflyfishing.com), self-hosted
-// GDPR (blazingsun/laravel-gdpr): cookie banner, privacy area, admin helpers.
+// GDPR (blazingsun/laravel-gdpr): cookie banner, privacy area (its admin pages use admin.js).
 import '../../vendor/blazingsun/laravel-gdpr/resources/js/gdpr.js';
-import '../../vendor/blazingsun/laravel-gdpr/resources/js/gdpr-admin.js';
 import { readJson } from './lib/dom.js';
 import { confirmForms } from './lib/confirmForms.js';
 import { LanguageMenu } from './components/LanguageMenu.js';

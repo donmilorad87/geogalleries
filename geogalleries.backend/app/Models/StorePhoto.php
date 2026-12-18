@@ -28,11 +28,6 @@ class StorePhoto extends Model
         return $this->belongsTo(User::class, 'author_id');
     }
 
-    public function placeImage(): BelongsTo
-    {
-        return $this->belongsTo(PlaceImage::class);
-    }
-
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class);
