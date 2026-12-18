@@ -30,6 +30,12 @@ Release: `npm version patch` (bumps `package.json`, commits, tags) on master, th
 `[deploy-only]` in the release commit message (or the "Deploy only" box of a manual run on a tag) skips the tests.
 A failed deploy leaves the site in maintenance mode: fix, then redeploy or run `php artisan up` on the server.
 
+Test groups (`tests/groups.json`): a push or PR picks its groups with a flag: `[test: store]` or `[test: store,auth]` in
+the head commit message (push) or the PR title (PR); `[test: all]` or no flag runs all, and an unknown name fails the
+run with the list of valid names. Release tags always run all groups. A manual run (Actions → Run workflow) takes
+**Test groups** instead. The 🧭 Test groups job (`scripts/ci/pick-groups.mjs`) decides and shows the groups and why in
+the run summary.
+
 The deploy never uploads or deletes `.env`, `storage/` or `public/storage`.
 
 ## 2. Server layout

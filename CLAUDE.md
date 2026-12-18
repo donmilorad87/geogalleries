@@ -170,7 +170,8 @@ MariaDB 12.3 locally, in CI and in production (checked 2026-12-17): keep migrati
 ## CI/CD
 
 Test groups ("celine"): `tests/groups.json` lists every test file under a feature group; `scripts/test-groups.mjs`
-runs one, several or all (locally and in CI: manual run → "Test groups" input; pushes/PRs/tags run all). A new test
+runs one, several or all (locally and in CI: `[test: store,auth]` in the commit message / PR title, or a manual run's
+"Test groups" input; no flag = all, tags always all; see DEPLOYMENT.md §1). A new test
 file must be added to a group (`--check` runs in the lint job).
 
 
