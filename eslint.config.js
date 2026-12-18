@@ -12,7 +12,7 @@ export default [
 		rules: { eqeqeq: 'error', 'prefer-const': 'error', 'no-var': 'error' },
 	},
 	{
-		files: [ 'tests/**', '*.config.js', 'geogalleries.backend/vite.config.js' ],
+		files: [ 'tests/**', 'scripts/**', '*.config.js', 'geogalleries.backend/vite.config.js' ],
 		languageOptions: { sourceType: 'module', globals: { ...globals.node } },
 	},
 ];

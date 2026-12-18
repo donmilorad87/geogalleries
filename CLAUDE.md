@@ -25,7 +25,7 @@ cd geogalleries.backend && npm install && npm run build             # or npm run
 docker compose exec -u www-data laravel vendor/bin/phpunit           # Api + Web suites, database geogalleries_test
 npx playwright test --workers=4                                      # E2E against the running stack (needs the seed)
 npm run test:unit                                                    # node --test (tests/unit, e.g. the JS pager rule)
-npm run lint                                                         # ESLint + Stylelint (BEM class names)
+npm run lint                                                         # ESLint + Stylelint (BEM class names) + Pint
 npm run test:groups -- store,auth                                    # only some test groups (tests/groups.json; --list, --check, all)
 ```
 

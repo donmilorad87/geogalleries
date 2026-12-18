@@ -70,17 +70,22 @@ jobs:
 
       - run: npm ci
 
-      # Report-only for now: findings are listed in the summary but never fail the build.
-      # To make lint blocking later, remove `continue-on-error` from the two steps below.
-      - name: ESLint (JavaScript in geogalleries.backend/resources/js)
-        id: eslint
-        continue-on-error: true
-        run: npx eslint geogalleries.backend/resources/js | tee eslint.ci.log
+      # Pint (in `npm run lint`) needs the app's Composer packages; production runs PHP 8.5.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
 
-      - name: Stylelint (SCSS in geogalleries.backend/resources/scss)
-        id: stylelint
+      - name: Install PHP dependencies (for Pint)
+        working-directory: geogalleries.backend
+        run: composer install --no-interaction --no-progress --no-scripts
+
+      # Report-only for now: findings are listed in the summary but never fail the build.
+      # To make lint blocking later, remove `continue-on-error` from the step below.
+      - name: npm run lint (ESLint, Stylelint, Pint)
+        id: lint
         continue-on-error: true
-        run: npx stylelint "geogalleries.backend/resources/scss/**/*.scss" | tee stylelint.ci.log
+        run: npm run lint 2>&1 | tee lint.ci.log
 
       - name: Every test file is in a test group (tests/groups.json)
         id: groups
@@ -108,11 +113,8 @@ jobs:
         run: |
           {
             echo "## 🔍 Lint (report-only — does not fail the build)"
-            echo "- ESLint: **$(grep -oE '[0-9]+ problems?' eslint.ci.log | tail -1 || echo 'no problems')**"
-            echo "- Stylelint: **$(grep -cE '^\s+[0-9]+:[0-9]+' stylelint.ci.log || true) problems**"
           } >> "$GITHUB_STEP_SUMMARY"
-          scripts/ci/summary.sh "ESLint" "${{ steps.eslint.outcome }}" eslint.ci.log
-          scripts/ci/summary.sh "Stylelint" "${{ steps.stylelint.outcome }}" stylelint.ci.log
+          scripts/ci/summary.sh "npm run lint (ESLint, Stylelint, Pint)" "${{ steps.lint.outcome }}" lint.ci.log
           scripts/ci/summary.sh "Test groups" "${{ steps.groups.outcome }}" groups.ci.log
           scripts/ci/summary.sh "JS unit tests" "${{ steps.js-unit.outcome }}" js-unit.ci.log
           scripts/ci/summary.sh "Release rules" "${{ steps.release-rules.outcome }}" release-rules.ci.log

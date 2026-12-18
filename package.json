@@ -6,14 +6,15 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "scripts": {
-    "lint": "npm run lint:js; npm run lint:css",
-    "lint:js": "eslint geogalleries.backend/resources/js",
+    "lint": "npm run lint:js; js=$?; npm run lint:css; css=$?; npm run lint:php; php=$?; exit $((js || css || php))",
+    "lint:js": "eslint geogalleries.backend/resources/js geogalleries.backend/vite.config.js tests scripts eslint.config.js playwright.config.js",
     "lint:css": "stylelint \"geogalleries.backend/resources/scss/**/*.scss\"",
     "test:e2e": "playwright test",
     "docker:up": "docker compose up -d --build --wait",
     "docker:down": "docker compose down",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
-    "test:groups": "node scripts/test-groups.mjs"
+    "test:groups": "node scripts/test-groups.mjs",
+    "lint:php": "cd geogalleries.backend && vendor/bin/pint --test"
   },
   "engines": {
     "node": ">=22"
