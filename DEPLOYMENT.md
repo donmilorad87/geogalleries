@@ -97,6 +97,20 @@ After changing `.env` on a running site: `php artisan config:cache` in the proje
 The first deploy runs `php artisan storage:link` (uploaded photos live in `storage/app/public`, never touched by
 deploys). 
 
+### 3.4b The site's galleries
+
+The 132 galleries of `database/seeders/data/galleries.json` (+ photos, which ship in every release bundle) are imported
+by `GalleriesSeeder`, owned by the "Geo Galleries" site account, without demo accounts. It skips every gallery whose
+title already exists, so after adding galleries to the manifest (and releasing), run it again to add only the new ones:
+
+```bash
+ssh -p 65002 -i ~/.ssh/talkila_deploy u383076216@46.202.158.29 'cd domains/blazingsun.space/public_html/geogallery &&
+  php -d memory_limit=1024M artisan db:seed --class=GalleriesSeeder --force'
+```
+
+It is deliberately not part of the deploy: a site gallery an admin deleted on production would come back. First import:
+2026-12-18 (132 galleries, 268 places, 703 photos, ~2 minutes).
+
 ### 3.5 Admin account
 
 Created by the first deploy from `vars.ADMIN_USERNAME` / `vars.ADMIN_EMAIL` / `secrets.ADMIN_PASSWORD` (only while no
