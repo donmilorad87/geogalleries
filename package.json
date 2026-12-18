@@ -1,6 +1,6 @@
 {
   "name": "geogalleries",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Geo galleries: places, photos and maps (CI tooling: lint, E2E, release version)",
   "license": "PolyForm-Noncommercial-1.0.0",
